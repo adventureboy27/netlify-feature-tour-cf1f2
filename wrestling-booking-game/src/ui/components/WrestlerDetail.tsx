@@ -53,6 +53,7 @@ import { PaperDoll, lookSubjectOf } from '../paperdoll/PaperDoll';
 import { GimmickHeatMeter, HeatBadge, Money } from './display';
 import { CareerLedger } from './CareerLedger';
 import { MaskWall } from './MaskWall';
+import { BestMatches } from './BestMatches';
 import { WrestlerRow } from './WrestlerRow';
 import { scout } from '../../engine/career/scouting';
 import type { Id, Wrestler, WorldSettings } from '../../engine/types';
@@ -496,6 +497,8 @@ export function WrestlerDetailBody({
 
         {/* Where they have been, and what they did there. */}
         <CareerLedger wrestler={w} settings={world.settings} />
+        {/* The nights they will be remembered for, with their stars. */}
+        <BestMatches wrestler={w} settings={world.settings} />
         <MaskWall wrestler={w} wrestlers={world.wrestlers} settings={world.settings} />
 
         {/* the deal */}

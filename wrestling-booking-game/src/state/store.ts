@@ -368,6 +368,7 @@ import { simulateMatch, type SimParticipant } from '../engine/sim/simulateMatch'
 import { houseStyleRatingBonus, violenceTolerancePenalty } from '../engine/sim/houseStyle';
 import { driftFanTaste, styleRunShare } from '../engine/world/fanTaste';
 import { audienceRatingBonus, driftAudience } from '../engine/world/audience';
+import { noteBestMatch } from '../engine/career/bestMatches';
 import { AUDIENCE } from '../data/audience';
 import { computeAftermath, applyAftermath, restWeek } from '../engine/sim/aftermath';
 import { resolveDarkMatch } from '../engine/sim/darkMatch';
@@ -3490,9 +3491,19 @@ export const useGameStore = create<GameStore>()(
             ? changes.map((c) => ({ ...c, popularity: c.popularity * world.settings.darkMatchPopularityShare }))
             : changes;
 
+          // Kept on their files if it was one of their best nights.
+          const cardNote = {
+            rating: result.rating,
+            week: world.week,
+            event: ppvName ?? `${world.promotion.name} TV`,
+            promotionName: world.promotion.name,
+            participants: segment.participants.filter((p) => p.role === 'competitor').map((p) => ({ id: p.wrestlerId, side: p.side })),
+            stipulation: stipulation?.name ?? null,
+          };
           for (const change of finalChanges) {
             const w = world.wrestlers[change.wrestlerId];
             if (w) applyAftermath(w, change, world.settings, result.rating);
+            if (w) noteBestMatch(w, change.outcome, cardNote, (id) => world.wrestlers[id]?.name ?? null);
             worked.add(change.wrestlerId);
           }
 
@@ -3629,9 +3640,17 @@ export const useGameStore = create<GameStore>()(
             segment.result = outcome.result;
             darkMatchesRun += 1;
 
+            const darkNote = {
+              rating: outcome.result.rating,
+              week: world.week,
+              event: `${world.promotion.name} dark match`,
+              promotionName: world.promotion.name,
+              participants: segment.participants.map((p) => ({ id: p.wrestlerId, side: p.side })),
+            };
             for (const change of outcome.changes) {
               const w = world.wrestlers[change.wrestlerId];
               if (w) applyAftermath(w, change, world.settings, outcome.result.rating);
+              if (w) noteBestMatch(w, change.outcome, darkNote, (id) => world.wrestlers[id]?.name ?? null);
             }
 
             // Same rule the televised card uses: it stacks, and a body
@@ -4818,9 +4837,18 @@ export const useGameStore = create<GameStore>()(
           }
 
           for (const match of show.matches) {
+            const rivalNote = {
+              rating: match.rating,
+              week: world.week,
+              event: `${rival.name} TV`,
+              promotionName: rival.name,
+              participants: match.participantIds.map((id, k) => ({ id, side: match.sides[k] ?? 0 })),
+              stipulation: match.stipulationId ? (stipulationById(match.stipulationId)?.name ?? null) : null,
+            };
             for (const change of match.aftermath) {
               const w = world.wrestlers[change.wrestlerId];
               if (w) applyAftermath(w, change, world.settings, match.rating);
+              if (w) noteBestMatch(w, change.outcome, rivalNote, (id) => world.wrestlers[id]?.name ?? null);
               worked.add(change.wrestlerId);
             }
             // A tag match is on the teams' records, not only the wrestlers'.
@@ -5539,6 +5567,13 @@ export const useGameStore = create<GameStore>()(
                   for (const change of bout.aftermath) {
                     const person = world.wrestlers[change.wrestlerId];
                     if (person) applyAftermath(person, change, world.settings, bout.rating);
+                    if (person)
+                      noteBestMatch(
+                        person,
+                        change.outcome,
+                        { rating: bout.rating, week: world.week, event: BREAKFAST_BELT_NAME, promotionName: world.promotion.name, participants: [{ id: bout.aId, side: 0 }, { id: bout.bId, side: 1 }] },
+                        (id) => world.wrestlers[id]?.name ?? null,
+                      );
                   }
                   // The night's call, when the promotion has announcers: seeded from the bout.
                   const team = world.promotion.commentaryTeam;

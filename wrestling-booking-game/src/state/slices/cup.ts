@@ -11,6 +11,7 @@ import { wire } from '../../engine/world/wire';
 import { creditPay } from '../../engine/career/ledger';
 import { ledgerOf } from '../../engine/career/ledgerAccess';
 import { applyAftermath } from '../../engine/sim/aftermath';
+import { noteBestMatch } from '../../engine/career/bestMatches';
 import { callInterpromotional, rollMatchCasualties } from '../../engine/sim/interpromotional';
 import { putCasualtyOn } from '../storeHelpers';
 import { outFor } from '../../engine/sim/casualties';
@@ -119,6 +120,13 @@ export const createCupSlice: StateCreator<GameStore, [['zustand/immer', never]],
         for (const change of bout.aftermath) {
           const person = world.wrestlers[change.wrestlerId];
           if (person) applyAftermath(person, change, world.settings, bout.rating);
+          if (person)
+            noteBestMatch(
+              person,
+              change.outcome,
+              { rating: bout.rating, week: world.week, event: CUP_NAME, promotionName: world.promotion.name, participants: [{ id: bout.aId, side: 0 }, { id: bout.bId, side: 1 }] },
+              (id) => world.wrestlers[id]?.name ?? null,
+            );
         }
         const team = world.promotion.commentaryTeam;
         if (world.settings.commentaryEnabled && team) {

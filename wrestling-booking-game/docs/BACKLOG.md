@@ -7280,3 +7280,12 @@ When a match ends in the viewer, the winner gets the screen for 2.6 seconds. The
 ## Stars are earned, not handed out
 
 The top of the star scale is steeper (`data/ratingCurve.ts`; numbers in docs/BALANCE.md "Stars are earned"). Matches under about 3★ are untouched. Above that, each point of quality is worth a bit less than the last. Legends can still have the five-star night, but it's about a 1-in-20 thing for the very best at their peak, not 1-in-4. In an ordinary company, 4★ is rare and 4½★ belongs to stars and legends. The probe's shows report now prints the star distribution. Tests are in `engine/sim/ratingCurve.test.ts`, and two `drawingPower` checks are re-expressed against raw quality.
+
+## Best matches on the wrestler profile
+
+Every wrestler keeps their five best-rated matches on file (`CareerMarks.bestMatches`, kept by `engine/career/bestMatches.ts`; the limit is `BEST_MATCHES_KEPT` in `data/careerRecords.ts`). Each entry records the rating, who it was against, partners in a tag match, the stipulation, the event, the company and the week, plus whether they won, lost, drew or got hurt. Ties keep the earlier match, so the first time somebody reached that level is the one that counts.
+
+- **Every match counts:** the player's card, dark matches, rival companies' shows, the cup, the breakfast belt and joint shows all note the match next to their `applyAftermath` call. A classic somewhere else still counts.
+- **On the profile:** a "Best matches" section under the career record shows the stars, "vs. …", the event and its month and year, and Won / Lost / Draw / Hurt.
+- **Old saves:** no list until a wrestler's next match. Nothing was backfilled, because older matches only kept a rating, not who or where.
+- **Tests and checks:** `engine/career/bestMatches.test.ts` covers what's kept, the top-five order and tie rule, and ignoring matches the wrestler wasn't in. Checked on a real profile after 30 weeks.

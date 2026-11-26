@@ -716,6 +716,25 @@ export interface CareerMarks {
   worstMatchRating: number | null;
   /** Total matches worked, anywhere. */
   matches: number;
+  /**
+   * Their best matches, best first (engine/career/bestMatches.ts). Absent on
+   * an older save until they work one.
+   */
+  bestMatches?: BestMatch[];
+}
+
+/** One of somebody's best nights, as the profile lists it. */
+export interface BestMatch {
+  /** 0-100; the stars are worked out from it the same way as everywhere else. */
+  rating: number;
+  week: number;
+  event: string;
+  promotionName: string;
+  opponentNames: string[];
+  partnerNames: string[];
+  /** 'dnf': they could not finish it. */
+  outcome: 'win' | 'loss' | 'draw' | 'dnf';
+  stipulation?: string;
 }
 
 // ============================================================================

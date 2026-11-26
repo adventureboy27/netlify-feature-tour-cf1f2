@@ -65,6 +65,7 @@ import { grudgeAgainst, grudgeLine, rememberNight } from '../engine/world/grudge
 import { creditPay } from '../engine/career/ledger';
 import { ledgerOf } from '../engine/career/ledgerAccess';
 import { applyAftermath, computeAftermath } from '../engine/sim/aftermath';
+import { noteBestMatch } from '../engine/career/bestMatches';
 import { callInterpromotional, rollMatchCasualties } from '../engine/sim/interpromotional';
 import type { Injury } from '../engine/types';
 import { rngFromSeed } from '../engine/rng';
@@ -771,9 +772,18 @@ export function settleSupershow(world: World, rng: Rng): void {
       couldNotContinueIds: stoppedIds,
       settings: world.settings,
     });
+    const jointNote = {
+      rating: match.rating,
+      week: world.week,
+      event: `${world.promotion.name} × ${partner.name}`,
+      promotionName: world.promotion.name,
+      participants: match.participantIds.map((id, k) => ({ id, side: match.sides[k] ?? 0 })),
+      stipulation: stipulation?.name ?? null,
+    };
     for (const change of changes) {
       const person = world.wrestlers[change.wrestlerId];
       if (person) applyAftermath(person, change, world.settings, match.rating);
+      if (person) noteBestMatch(person, change.outcome, jointNote, (id) => world.wrestlers[id]?.name ?? null);
     }
     const sides = [0, 1].map((side) => match.participantIds.filter((_, i) => match.sides[i] === side).map((id) => world.wrestlers[id]).filter((w): w is Wrestler => Boolean(w)));
     const team = world.promotion.commentaryTeam;
