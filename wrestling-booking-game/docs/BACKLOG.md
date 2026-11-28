@@ -7404,3 +7404,21 @@ Every championship belt can now be designed part by part (`ui/components/BeltDes
 - **Overlay fix:** the designer renders into the page body, because the setup's blurred panels would otherwise pin a full-screen overlay inside themselves.
 
 **Tests and checks:** `titleLifecycle.test.ts` covers a redesign keeping every reign, saying so once, staying quiet on a repeat, and clearing back to the house look. Checked in the browser: four designs built in setup carried into the game, a mid-career redesign made one news line, and a designed belt was drawn on the champion at the end of a match.
+
+## Card builder, Show prep, four-week calendar, theme pass
+
+**Card is its own screen now** (`ui/card/CardBuilder.tsx`, `screens/BookingScreen.tsx`):
+- **Layout:** men down the left, women down the right, tonight's matches in the middle (main event first), and your champions across the top in their own strip.
+- **Booking:** click a match, then click names to drop them into its next open space, or drag a face onto any space. Empty spaces read "1 of 4", "2 of 4"… Filled ones show the face and name.
+- **Moving people:** drag a face to another space to swap the two, or back onto either list to take them off. Anybody on the card is struck through in the lists, with where they're booked.
+- **Formats:** singles, tag, triple threat, fatal four-way, six-man tag, handicap, eight-man tag, triple-threat tag, battle royal (ten spaces). `data/matchFormats.ts`; `Segment.format` is display-only and optional (no schema bump) — the sim still reads the participants. Cards built without a format infer one from their shape. `setSegmentFormat` trims overflow and sets/clears the battle-royal stipulation.
+- **Promos, confrontations, dark matches** take people the same way, with their topic/kind pickers kept on the tile.
+- "Set up ›" still opens the match's own Cast/Rules/Stakes screen.
+
+**Show prep** (`screens/ShowPrepScreen.tsx`): officials, vignettes, the rest of the week, the show-stopping calls and the notice rail moved here. The Card shows a banner when a call is waiting. The week strip is now Office → Card → Show prep → Results.
+
+**Four weeks across the top** (`components/FourWeeks.tsx`): tonight plus the next three, in the shell header on every in-game screen — week number, the main show (TV / PPV / joint / cup), extra road shows, holidays, specials. No month label, on purpose.
+
+**Theme pass:** one CSS layer in `index.css` applies the poster look to the idioms the older screens share (section lists → ink edges and amber selection, section headers in poster type, outer panels with hard shadows), so Office, Finance, Promotion and the rest match the new screens without per-screen rewrites. Free agents and The competition now use the roster's dossier layout (read-only).
+
+**Checks:** tsc, full suite (3641 pass), `matchFormats.test.ts`. Driven in the browser: rail→space, click-to-add, swap between matches, drag back to a list, format change to four-way, promo click-to-add, Show prep, and every sidebar screen at 1440px.

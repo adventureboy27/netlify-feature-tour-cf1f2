@@ -297,10 +297,11 @@ export function FreeAgentsScreen({
 
           <div className="rounded-lg border border-neutral-800 bg-neutral-900 p-4">
             {activeWrestler && activeAgent ? (
-              <div className="max-w-2xl">
+              <div>
                 <WrestlerDetailBody
                   wrestler={activeWrestler}
                   editable={false}
+                  layout="dossier"
                   onNavigateWrestler={(id) => onNavigate?.(id)}
                   onOpenFeuds={onOpenFeuds}
                 />

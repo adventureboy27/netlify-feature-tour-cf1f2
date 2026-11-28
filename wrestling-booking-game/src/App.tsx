@@ -40,6 +40,7 @@ import { promotionTheme } from './ui/components/chrome';
 import { PromotionMark } from './ui/components/PromotionMark';
 import { Sidebar, type Screen } from './ui/components/Nav';
 import { WeekStrip } from './ui/components/WeekStrip';
+import { FourWeeks } from './ui/components/FourWeeks';
 import { getReducedMotionPreference } from './ui/reducedMotion';
 
 /** Before a world exists, the app is a much smaller state machine — the title screen and its two doors. */
@@ -146,11 +147,11 @@ export default function App() {
         <header
           className={`sticky top-0 z-10 border-b border-neutral-800/80 bg-gradient-to-b ${theme.wash} to-neutral-950/95 bg-neutral-950/95 backdrop-blur-md`}
         >
-          <div className="flex items-center justify-between gap-3 px-4 py-3">
-            <div className="flex min-w-0 items-center gap-2">
+          <div className="flex items-center justify-between gap-4 px-4 py-2.5">
+            <div className="flex min-w-0 max-w-[30%] shrink items-center gap-2">
               <PromotionMark name={world.promotion.name} archetype={world.promotion.identity} size="small" />
               <div className="min-w-0">
-                <div className={`font-display truncate text-[22px] drop-shadow-[0_2px_0_rgba(0,0,0,0.6)] ${theme.ink}`}>
+                <div className={`font-display truncate text-[18px] 2xl:text-[22px] drop-shadow-[0_2px_0_rgba(0,0,0,0.6)] ${theme.ink}`}>
                   {world.promotion.name}
                 </div>
                 <div className="mt-0.5 text-[11px] leading-tight text-neutral-500">
@@ -167,6 +168,11 @@ export default function App() {
                   )}
                 </div>
               </div>
+            </div>
+            {/* Tonight and the three weeks after — on every screen, so the
+                pay-per-view coming up is never a surprise. */}
+            <div className="min-w-0 flex-1">
+              <FourWeeks />
             </div>
             <div className="shrink-0 rounded-lg border border-neutral-800 bg-neutral-900/80 px-2.5 py-1.5 text-right shadow-panel">
               <div className="text-[9px] font-semibold uppercase tracking-wider text-neutral-500">Bank</div>

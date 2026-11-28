@@ -80,3 +80,52 @@ button.fight-card:hover { transform: translateY(-2px); box-shadow: 0 14px 30px -
 .cheer-pop:nth-child(3) { animation-delay: 0.3s; }
 .cheer-pop:nth-child(4) { animation-delay: 0.45s; }
 @media (prefers-reduced-motion: reduce) { .cheer-pop { animation: none; transform: rotate(-3deg); } }
+
+/* ---------------------------------------------------------------------------
+   The arena look, everywhere at once.
+
+   The title screen, the card and the roster were redrawn as fight posters:
+   ink outlines, hard offset shadows, amber for "you are here", poster type on
+   anything that is a heading. Thirty-odd older screens were built from the
+   same few idioms — a list of sections down the left, a header over the
+   chosen one, dark panels — so the look is applied to the idioms here rather
+   than restyled screen by screen. A screen that wants something else simply
+   does not use the idiom.
+   --------------------------------------------------------------------------- */
+
+/* Screen titles that were set small still read as titles. */
+main h1.text-base, main h1.text-lg { font-size: 1.65rem; }
+
+/* The section list down the left of the office, finance, promotion... */
+main nav[aria-label$=" sections"] > button {
+  border: 2px solid #000;
+  border-radius: 0.6rem;
+  box-shadow: 3px 3px 0 #000;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+main nav[aria-label$=" sections"] > button:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 #000; }
+main nav[aria-label$=" sections"] > button:is([aria-current='page'], [aria-selected='true']) {
+  background: linear-gradient(180deg, #fcd34d, #f59e0b);
+  color: #0a0a0d;
+}
+main nav[aria-label$=" sections"] > button:is([aria-current='page'], [aria-selected='true']) .text-emerald-100 { color: rgba(10, 10, 13, 0.72); }
+main nav[aria-label$=" sections"] > button:is([aria-current='page'], [aria-selected='true']) .bg-amber-600 { background: #0a0a0d; color: #fcd34d; }
+
+/* The header over whichever section is open. */
+main section > header > h2 {
+  font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', 'Franklin Gothic Heavy', 'Arial Black', sans-serif;
+  font-style: italic;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  font-size: 1.5rem;
+  line-height: 1.05;
+}
+
+/* Panels: an ink edge and a shadow that sits on the floor — but only the
+   outermost one, so a panel inside a panel does not stack shadows. */
+main :is(.rounded, .rounded-lg, .rounded-xl).border.border-neutral-800:is(.bg-neutral-900, .bg-neutral-950):not(:is(.border-neutral-800, .shadow-panel) *) {
+  border-color: #000;
+  border-width: 2px;
+  box-shadow: 3px 3px 0 #000;
+}

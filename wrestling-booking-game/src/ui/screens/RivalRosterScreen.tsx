@@ -113,10 +113,11 @@ export function RivalRosterScreen({
 
               <div className="rounded-lg border border-neutral-800 bg-neutral-900 p-4">
                 {active ? (
-                  <div className="max-w-2xl">
+                  <div>
                     <WrestlerDetailBody
                       wrestler={active}
                       editable={false}
+                      layout="dossier"
                       onNavigateWrestler={(id) => onNavigate?.(id)}
                       onOpenFeuds={onOpenFeuds}
                     />
