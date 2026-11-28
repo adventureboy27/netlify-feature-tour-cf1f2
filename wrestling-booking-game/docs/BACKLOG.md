@@ -7338,3 +7338,35 @@ The roster dossier's "Weeks off" is now a real control. It has the same four cho
 - The booking screen control is unchanged.
 - Test ids are `roster-week-<id>-<choice>` and `roster-week-<id>-auto`.
 - Checked in the browser: each click changes the stored assignment as expected, and no buttons appear while injured.
+
+## Title screen and new-game setup, widescreen
+
+The front door used to be a small box on a black page. It's now a full-window arena: `ui/components/ArenaBackdrop.tsx`, all drawn in SVG, with a lighting truss, slow-sweeping amber spots, haze and a crowd in silhouette. The spots and the crowd's bob stop under reduced motion.
+
+**Title screen** (`TitleScreen.tsx`):
+- The belt logo is bigger, under a "Pro Wrestling Management Simulation" tagline, with a "Saved game: … · Week N" pill.
+- Two staggered rows of small made-up wrestlers, men and women in turn, stand in the crowd along the bottom. They use the roster's paper-doll art with fixed ids, so they're the same people every time and nobody in your game.
+- Six arcade tiles, with thick ink borders and hard shadows:
+  - **Continue:** shows the save's name and week, and is greyed out with no save.
+  - **Settings:** described honestly as screen motion and the save, since that's all it holds before a game exists.
+  - **Hall of Fame:** opens Legacy, with a link to Territories.
+  - **New promotion.**
+  - **Editor & art:** opens the Editor, with a link to the Art contact sheet.
+  - **Saves & files.**
+- **Jump tiles:** the ones that need a promotion continue the save and land straight on their screen (`onContinueTo`, wired in `App.tsx`), and are greyed out with "Needs a saved game" when there isn't one.
+- **Saves & files** replaces the mockup's "Online rivalries" tile, since the game is offline. It's a panel showing the one save slot on this device:
+  - **Continue** the save.
+  - **Save a copy to a file.**
+  - **Erase**, after a second click.
+  - **Load a save file**, which asks before replacing an existing save. It uses only the existing persist functions and the store's `importSaveFile`.
+
+**Setup** (`NewGameScreen.tsx`; layout only, same state and same start logic):
+- **Header:** the same arena dimmed, a big headline, and a full-width Quick start banner.
+- **Breadcrumb:** "1. Size & style › 2. Name them › 3. Play as & belts".
+- **Scenario cards:** six in a 3 × 2 grid (Backyard, Standard, Territory days, Sink or swim, Big money, Custom). Each has its own colours, its bank and payroll, a drawn scene of that tier (`ui/components/ScenarioArt.tsx`), and its "squeeze" line when picked. Custom's sliders open in a full-width panel below.
+- **Count:** "How many promotions?" is now a 1–7 slider in a bottom dock beside Next step.
+- **Steps 2 and 3:** two-column panels.
+
+All test ids are kept. `promotion-count` is now the slider, and there are new ids for the title tiles and the saves panel.
+
+Checked at 1920 and 1440 with and without a save. The whole flow was driven end to end (custom preset, 3 promotions, names, start), and the Hall of Fame tile was checked to land on Legacy.

@@ -54,6 +54,7 @@ export default function App() {
   const world = useGameStore((s) => s.world);
   const resolveWeek = useGameStore((s) => s.resolveWeek);
   const saveNow = useGameStore((s) => s.saveNow);
+  const continueGame = useGameStore((s) => s.continueGame);
   // A small typed stack rather than a flat screen id, so a drill-down screen
   // (a wrestler's detail page, say) can navigate to another instance of
   // itself — tapping a tag partner from inside one detail screen needs to
@@ -77,7 +78,18 @@ export default function App() {
   if (!world) {
     if (preGameView === 'newGame') return <NewGameScreen />;
     if (preGameView === 'settings') return <SettingsScreen onBack={() => setPreGameView('title')} />;
-    return <TitleScreen onNewGame={() => setPreGameView('newGame')} onSettings={() => setPreGameView('settings')} />;
+    return (
+      <TitleScreen
+        onNewGame={() => setPreGameView('newGame')}
+        onSettings={() => setPreGameView('settings')}
+        // A title tile that needs a promotion: aim the nav at its screen, then
+        // load the save, so the game opens there instead of on the card.
+        onContinueTo={(target) => {
+          setNavStack([{ screen: target }]);
+          continueGame();
+        }}
+      />
+    );
   }
 
   const lastShow = world.showHistory[world.showHistory.length - 1] ?? null;
