@@ -7327,3 +7327,14 @@ The roster now uses the whole widescreen window. The right pane, which used to s
   - "Weeks off" is shown as a read-out styled like a segmented control. It's still set on the booking screen, where that decision is made.
 - **Responsive:** the summary boxes sit beside the name at 1536px and up, and below it on narrower screens. The two dossier columns start at 1280px. Checked at 1440 and 1920, with a healthy wrestler and with an injured one.
 - **Tests and checks:** every `data-testid`, filter, sort, role toggle, the perks drawer, and the repackage, release and retire actions are kept. tsc is clean and the full suite passes.
+
+## Weeks off, settable from the roster
+
+The roster dossier's "Weeks off" is now a real control. It has the same four choices (In the gym, Working the ring, Out on appearances, Resting) and uses the same `setAssignment` action and rules as the booking screen's "rest of the week":
+
+- Pick one to pin it. Picking the pinned one again, or pressing "Office decides", hands it back to the office.
+- A pinned choice is solid blue, and the office's pick is outlined. The description of the current choice sits underneath.
+- Only wrestlers get the choice. Anyone hurt, on leave, filming vignettes or suspended shows why instead, as on the booking screen.
+- The booking screen control is unchanged.
+- Test ids are `roster-week-<id>-<choice>` and `roster-week-<id>-auto`.
+- Checked in the browser: each click changes the stored assignment as expected, and no buttons appear while injured.

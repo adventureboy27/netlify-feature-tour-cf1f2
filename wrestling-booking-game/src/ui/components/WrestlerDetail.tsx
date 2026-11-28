@@ -26,7 +26,7 @@ import { traitsOf } from '../../engine/career/personality';
 import { motivationSymbolsOf } from '../../engine/career/motivation';
 import { likeabilityLabel, ringcraftLabel } from '../../engine/sim/ringcraft';
 import { injuryWord } from '../../engine/sim/casualties';
-import { assignmentById, assignmentOf } from '../../engine/career/assignment';
+import { ASSIGNMENTS, assignmentById, assignmentOf } from '../../engine/career/assignment';
 import { freshnessLabel, isStale } from '../../engine/sim/freshness';
 import { pronounsFor } from '../../engine/career/pronouns';
 import { retirementPressure } from '../../engine/career/retirement';
@@ -47,7 +47,7 @@ import { hypeLabel } from '../../engine/career/hype';
 import { fitLabel } from '../../engine/career/fit';
 import { bookLine, clientCutLine, representativeOf, wearLabel } from '../../engine/career/representation';
 import { stableOf } from '../../engine/world/managerStable';
-import { recordLabel } from '../../engine/career/discipline';
+import { isSuspended, recordLabel } from '../../engine/career/discipline';
 import { PERKS } from '../../data/perks';
 import { PaperDoll, lookSubjectOf } from '../paperdoll/PaperDoll';
 import { GimmickHeatMeter, HeatBadge, Money } from './display';
@@ -908,6 +908,7 @@ function Dossier(p: {
   factionDestroyerLocked: boolean;
 }) {
   const world = useGameStore((s) => s.world)!;
+  const setAssignment = useGameStore((s) => s.setAssignment);
   const w = p.wrestler;
   const settings = world.settings;
   const read = scout(w, settings);
@@ -921,6 +922,17 @@ function Dossier(p: {
   const mom = momentumGrade(w.momentum);
   const doing = assignmentById(assignmentOf(w, settings))!;
   const pinned = Boolean(w.assignment && w.assignment !== 'auto');
+  // Off the books for a reason of their own: the booking screen offers no
+  // choice for these people, so neither does this.
+  const sidelined = w.injury
+    ? `Out ${w.injury.weeksRemaining} ${w.injury.weeksRemaining === 1 ? 'week' : 'weeks'}`
+    : w.leave
+      ? leaveStatusLine(w.leave)
+      : w.vignette
+        ? `Filming vignettes — ${w.vignette.weeksRemaining} more ${w.vignette.weeksRemaining === 1 ? 'week' : 'weeks'}`
+        : isSuspended(w.discipline, world.week)
+          ? 'Suspended'
+          : null;
   const urgency = w.contract ? contractUrgency(w.contract) : null;
   const hype = hypeLabel(w, settings);
 
@@ -1087,23 +1099,69 @@ function Dossier(p: {
           <Card title="Morale & usage" testId="dossier-morale">
             <MoodLine wrestler={w} settings={settings} size="lg" />
 
-            {/* What they do with a week you did not book them for. Shown
-                here, set on the booking screen beside the card, where the
-                same decision is made. */}
-            <div className="mt-4">
+            {/* What they do with a week you did not book them for. The same
+                choice, and the same store action, as the booking screen's
+                "rest of the week": pick one to pin it, pick the pinned one
+                again (or "Office decides") to hand it back. */}
+            <div className="mt-4" data-testid={`roster-weeks-off-${w.id}`}>
               <div className="mb-1.5 flex items-baseline justify-between gap-2">
                 <span className="text-[10px] uppercase tracking-wide text-neutral-500">Weeks off</span>
                 {w.doingThisWeek && <span className="truncate text-[10px] text-neutral-500">{w.doingThisWeek}</span>}
               </div>
-              <div className="flex items-center gap-2" title="Set on the booking screen, next to the card">
+              {sidelined ? (
+                <div className="rounded-lg bg-neutral-900 px-3 py-2 text-sm text-neutral-400 ring-1 ring-inset ring-neutral-800">
+                  {sidelined} — nothing to decide until they are back.
+                </div>
+              ) : p.editable && w.role === 'wrestler' ? (
+                <>
+                  <div className="grid grid-cols-2 gap-1 rounded-lg bg-neutral-900 p-1 ring-1 ring-inset ring-neutral-800 sm:grid-cols-4">
+                    {ASSIGNMENTS.map((option) => {
+                      const on = doing.id === option.id;
+                      return (
+                        <button
+                          key={option.id}
+                          type="button"
+                          data-testid={`roster-week-${w.id}-${option.id}`}
+                          aria-pressed={on}
+                          title={option.blurb}
+                          onClick={() => setAssignment(w.id, pinned && on ? 'auto' : option.id)}
+                          className={`rounded-md px-2 py-1.5 text-xs font-semibold transition active:scale-95 ${
+                            on
+                              ? pinned
+                                ? 'bg-sky-600 text-white shadow-[inset_0_-2px_0_rgba(0,0,0,0.25)]'
+                                : 'bg-sky-950 text-sky-200 ring-1 ring-inset ring-sky-800'
+                              : 'text-neutral-400 hover:bg-neutral-800 hover:text-neutral-200'
+                          }`}
+                        >
+                          {option.name}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="mt-1.5 flex items-start justify-between gap-3">
+                    <span className="text-[11px] leading-snug text-neutral-500">{doing.blurb}</span>
+                    {pinned ? (
+                      <button
+                        type="button"
+                        data-testid={`roster-week-${w.id}-auto`}
+                        onClick={() => setAssignment(w.id, 'auto')}
+                        className="shrink-0 rounded-md px-2 py-1 text-[11px] font-semibold text-neutral-400 ring-1 ring-inset ring-neutral-700 hover:text-neutral-200"
+                        title="Let the office decide each week"
+                      >
+                        Office decides
+                      </button>
+                    ) : (
+                      <span className="shrink-0 text-[11px] text-neutral-500" title="The office picks this each week until you choose">
+                        Office&apos;s pick
+                      </span>
+                    )}
+                  </div>
+                </>
+              ) : (
                 <span className="rounded-lg bg-sky-950/60 px-3 py-1.5 text-sm font-semibold text-sky-200 ring-1 ring-inset ring-sky-800">
                   {doing.name}
                 </span>
-                <span className="flex overflow-hidden rounded-lg ring-1 ring-inset ring-neutral-700">
-                  <span className={`px-2.5 py-1.5 text-[11px] font-semibold ${!pinned ? 'bg-neutral-700 text-neutral-100' : 'text-neutral-500'}`}>Office picks</span>
-                  <span className={`px-2.5 py-1.5 text-[11px] font-semibold ${pinned ? 'bg-neutral-700 text-neutral-100' : 'text-neutral-500'}`}>Set by you</span>
-                </span>
-              </div>
+              )}
             </div>
 
             {p.editable && (
