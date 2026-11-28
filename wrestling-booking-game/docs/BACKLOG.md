@@ -7370,3 +7370,11 @@ The front door used to be a small box on a black page. It's now a full-window ar
 All test ids are kept. `promotion-count` is now the slider, and there are new ids for the title tiles and the saves panel.
 
 Checked at 1920 and 1440 with and without a save. The whole flow was driven end to end (custom preset, 3 promotions, names, start), and the Hall of Fame tile was checked to land on Legacy.
+
+## Real belts in the championship builder and on the Promotion screen
+
+The belt art (`ui/match/Belt.tsx`) gives each tier its own plate shape and seeds its emblem, jewels and side plates from the title, but only the match viewer drew it. The setup's championship builder used a placeholder (a coloured pill with a rectangle on it), and the Promotion screen used a colour square.
+
+- **Shared drawing:** `TitleShowcase` draws a title's prize on its own. It's a belt, or the cup, crown, trophy, medal, ring or briefcase the title is named for, using a new `display` placement. Every row in the builder, the colour picker's preview, and the Promotion screen's belt list now use it.
+- **Matches the game:** the builder uses the id the title will actually get (`player-promotion-title-<n>`), so the belt you see in setup has the same emblem and jewels once you open the doors.
+- **Default colours:** an uncoloured belt now previews in its tier's own default colours (`colorwayFor`, now exported from `data/titles.ts`). Before, the chip showed gold for all of them, which wasn't what the game drew.

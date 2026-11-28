@@ -60,7 +60,8 @@ const COLORWAYS: Partial<Record<TitleTier, { strap: string; plate: string }>> = 
   trios: { strap: '#2b1810', plate: '#c0c0c0' },
 };
 
-function colorwayFor(tier: TitleTier) {
+/** A tier's default strap and plate — what a belt gets when nobody picked colours. */
+export function colorwayFor(tier: TitleTier) {
   return COLORWAYS[tier] ?? COLORWAYS.tertiary!;
 }
 

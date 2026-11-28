@@ -37,7 +37,8 @@
 // free. It comes from the tier instead.
 
 import { useState } from 'react';
-import { defaultHolders, TITLE_COLORWAYS } from '../../data/titles';
+import { colorwayFor, defaultHolders, TITLE_COLORWAYS } from '../../data/titles';
+import { TitleShowcase, type BeltLook } from '../match/Belt';
 import { Select } from './Select';
 import type { TitleBlueprint, TitleTier } from '../../engine/types';
 
@@ -69,17 +70,29 @@ function tierForHolders(holders: number, current: TitleTier): TitleTier {
   return current;
 }
 
-const DEFAULT_STRAP = '#3a2214';
-const DEFAULT_PLATE = '#f1c40f';
+/**
+ * The belt as it will be drawn in the game. Your own promotion is always
+ * `player-promotion`, and its titles are numbered in this order
+ * (data/titles.ts createStartingTitles), so this is the same id — and the
+ * same emblem, jewels and side plates — the belt will carry once you open the
+ * doors.
+ */
+function lookOf(belt: TitleBlueprint, index: number, prefix: string): BeltLook {
+  return {
+    id: `player-promotion-title-${index}`,
+    name: `${prefix} ${belt.suffix}`,
+    tier: belt.tier,
+    division: belt.division,
+    colorway: belt.colorway ?? colorwayFor(belt.tier),
+  };
+}
 
-function BeltPreview({ suffix, prefix, strap, plate }: { suffix: string; prefix: string; strap: string; plate: string }) {
+function BeltPreview({ belt, index, prefix }: { belt: TitleBlueprint; index: number; prefix: string }) {
   return (
-    <div className="flex flex-col items-center gap-2 rounded-lg border border-neutral-800 bg-neutral-950 p-4">
-      <div className="relative flex h-10 w-full max-w-[220px] items-center justify-center rounded-full" style={{ backgroundColor: strap }}>
-        <div className="h-8 w-16 rounded-md border-2 border-black/30" style={{ backgroundColor: plate }} />
-      </div>
-      <div className="text-center text-[11px] text-neutral-400">
-        {prefix} {suffix || 'Championship'}
+    <div className="flex flex-col items-center gap-3 rounded-xl border border-neutral-800 bg-[radial-gradient(ellipse_at_50%_40%,#3a2a10,#0a0a0a_70%)] px-6 py-5">
+      <TitleShowcase look={lookOf(belt, index, prefix)} className="w-full max-w-[280px] drop-shadow-[0_6px_10px_rgba(0,0,0,0.7)]" />
+      <div className="text-center text-xs font-semibold text-neutral-300">
+        {prefix} {belt.suffix || 'Championship'}
       </div>
     </div>
   );
@@ -87,17 +100,19 @@ function BeltPreview({ suffix, prefix, strap, plate }: { suffix: string; prefix:
 
 function ColorOverlay({
   belt,
+  index,
   prefix,
   onChange,
   onClose,
 }: {
   belt: TitleBlueprint;
+  index: number;
   prefix: string;
   onChange: (colorway: { strap: string; plate: string }) => void;
   onClose: () => void;
 }) {
-  const strap = belt.colorway?.strap ?? DEFAULT_STRAP;
-  const plate = belt.colorway?.plate ?? DEFAULT_PLATE;
+  const strap = belt.colorway?.strap ?? colorwayFor(belt.tier).strap;
+  const plate = belt.colorway?.plate ?? colorwayFor(belt.tier).plate;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={onClose}>
@@ -107,7 +122,7 @@ function ColorOverlay({
       >
         <div className="mb-3 text-sm font-medium text-neutral-200">Strap and plate — {belt.suffix || 'Championship'}</div>
 
-        <BeltPreview suffix={belt.suffix} prefix={prefix} strap={strap} plate={plate} />
+        <BeltPreview belt={belt} index={index} prefix={prefix} />
 
         <div className="mt-3 grid grid-cols-2 gap-3">
           <label className="text-[10px] uppercase tracking-wider text-neutral-500">
@@ -183,46 +198,59 @@ export function TitleBuilder({
       {belts.map((belt, index) => {
         const holders = belt.holdersRequired ?? defaultHolders(belt.tier);
         return (
-          <div key={index} className="flex items-center gap-2 rounded-lg border border-neutral-800 bg-neutral-950 p-2.5">
-            <span className="shrink-0 text-[11px] text-neutral-600">{prefix}</span>
-            <input
-              type="text"
-              aria-label={`Championship ${index + 1} name`}
-              data-testid={`belt-name-${index}`}
-              value={belt.suffix}
-              onChange={(e) => update(index, { suffix: e.target.value })}
-              className="min-w-0 flex-1 rounded border border-neutral-800 bg-neutral-900 px-2 py-1.5 text-sm"
-            />
-
-            <div className="flex shrink-0 items-center gap-1 text-[10px] text-neutral-500">
-              Held by
-              <Select
-                ariaLabel={`How many people hold the ${belt.suffix}`}
-                testId={`belt-holders-${index}`}
-                value={String(holders)}
-                onChange={(v) => {
-                  const next = Number(v);
-                  update(index, { holdersRequired: next, tier: tierForHolders(next, belt.tier) });
-                }}
-                className="w-14"
-                options={[1, 2, 3, 4, 5].map((n) => ({ value: String(n), label: String(n) }))}
-              />
-            </div>
-
+          <div key={index} className="flex items-center gap-3 rounded-lg border border-neutral-800 bg-neutral-950 p-2.5">
+            {/* The belt itself, as the game will draw it. Tap it for colours. */}
             <button
               type="button"
-              aria-label={`Choose colors for ${belt.suffix}`}
-              data-testid={`belt-colors-${index}`}
+              aria-label={`See and recolour the ${belt.suffix}`}
               onClick={() => setColorPickerIndex(index)}
-              className="shrink-0 flex items-center gap-1.5 rounded border border-neutral-800 px-2 py-1.5 text-xs text-neutral-300 hover:border-neutral-500"
+              className="w-36 shrink-0 self-stretch rounded-md bg-[radial-gradient(ellipse_at_50%_45%,#3a2a10,#0a0a0a_75%)] px-2 transition hover:brightness-125"
             >
-              <span
-                className="inline-block h-3.5 w-3.5 rounded-sm border border-neutral-700"
-                style={{ backgroundColor: belt.colorway?.plate ?? DEFAULT_PLATE }}
-                aria-hidden
-              />
-              Colors
+              <TitleShowcase look={lookOf(belt, index, prefix)} className="w-full" />
             </button>
+            <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+              <div className="flex items-center gap-2">
+                <span className="shrink-0 text-[11px] text-neutral-500">{prefix}</span>
+                <input
+                  type="text"
+                  aria-label={`Championship ${index + 1} name`}
+                  data-testid={`belt-name-${index}`}
+                  value={belt.suffix}
+                  onChange={(e) => update(index, { suffix: e.target.value })}
+                  className="min-w-0 flex-1 rounded border border-neutral-800 bg-neutral-900 px-2 py-1.5 text-sm"
+                />
+              </div>
+              <div className="flex items-center justify-end gap-2">
+                <div className="flex shrink-0 items-center gap-1 text-[10px] text-neutral-500">
+                  Held by
+                  <Select
+                    ariaLabel={`How many people hold the ${belt.suffix}`}
+                    testId={`belt-holders-${index}`}
+                    value={String(holders)}
+                    onChange={(v) => {
+                      const next = Number(v);
+                      update(index, { holdersRequired: next, tier: tierForHolders(next, belt.tier) });
+                    }}
+                    className="w-14"
+                    options={[1, 2, 3, 4, 5].map((n) => ({ value: String(n), label: String(n) }))}
+                  />
+                </div>
+                <button
+                  type="button"
+                  aria-label={`Choose colors for ${belt.suffix}`}
+                  data-testid={`belt-colors-${index}`}
+                  onClick={() => setColorPickerIndex(index)}
+                  className="shrink-0 flex items-center gap-1.5 rounded border border-neutral-800 px-2 py-1.5 text-xs text-neutral-300 hover:border-neutral-500"
+                >
+                  <span
+                    className="inline-block h-3.5 w-3.5 rounded-sm border border-neutral-700"
+                    style={{ backgroundColor: belt.colorway?.plate ?? colorwayFor(belt.tier).plate }}
+                    aria-hidden
+                  />
+                  Colors
+                </button>
+              </div>
+            </div>
           </div>
         );
       })}
@@ -234,6 +262,7 @@ export function TitleBuilder({
       {editing && colorPickerIndex !== null && (
         <ColorOverlay
           belt={editing}
+          index={colorPickerIndex}
           prefix={prefix}
           onChange={(colorway) => update(colorPickerIndex, { colorway })}
           onClose={() => setColorPickerIndex(null)}

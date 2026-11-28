@@ -101,7 +101,7 @@ function Emblem({ kind, ink }: { kind: number; ink: string }) {
 }
 
 /** Where on a figure a belt goes. One round the waist; a second and third go over the shoulders. */
-export type BeltPlace = 'overhead' | 'waist' | 'shoulder' | 'otherShoulder';
+export type BeltPlace = 'overhead' | 'waist' | 'shoulder' | 'otherShoulder' | 'display';
 const PLACES: Record<BeltPlace, React.CSSProperties> = {
   // Held over the head, a little smaller and lower than the belt round the waist,
   // so it sits in the picture rather than through the big screen above.
@@ -109,6 +109,8 @@ const PLACES: Record<BeltPlace, React.CSSProperties> = {
   waist: { left: '22%', top: '51.5%', width: '56%' },
   shoulder: { left: '8%', top: '21%', width: '46%', transform: 'rotate(62deg)' },
   otherShoulder: { left: '46%', top: '21%', width: '46%', transform: 'rotate(-62deg)' },
+  // On its own, filling its box: the belt in a menu rather than on a body.
+  display: { left: 0, top: 0, width: '100%' },
 };
 /** Where the n-th belt somebody is carrying goes, given whether the first is being held up. */
 export const placeOf = (n: number, raised: boolean): BeltPlace => (raised ? (['overhead', 'waist', 'shoulder', 'otherShoulder'] as const) : (['waist', 'shoulder', 'otherShoulder'] as const))[n] ?? 'otherShoulder';
@@ -292,5 +294,27 @@ export function Belt({ look = DEFAULT, at = 'overhead' }: { look?: BeltLook; at?
       {/* The light catching it. */}
       <path d="M 44,6 L 54,6 L 46,34 L 40,30 Z" fill="#fff" opacity={0.32} />
     </svg>
+  );
+}
+
+/**
+ * A title's prize on its own, for menus: the championship builder in the
+ * new-game setup and the belt list on the Promotion screen. The same drawing
+ * the match viewer puts round a waist — tier-shaped plate, emblem, jewels,
+ * side plates, stitched strap — or the cup, crown or trophy a title is named
+ * for. Sized by its container's width; the box keeps the belt's 3:1 shape.
+ */
+export function TitleShowcase({ look, className = '' }: { look: BeltLook; className?: string }) {
+  const kind = prizeKind(look);
+  return (
+    <div className={`relative aspect-[3/1] ${className}`} data-prize={kind}>
+      {kind === 'belt' ? (
+        <Belt look={look} at="display" />
+      ) : (
+        <div className="absolute inset-y-0 left-1/2 flex h-full -translate-x-1/2 items-center [&>svg]:h-full [&>svg]:w-auto">
+          <PrizeArt kind={kind} metal={look.colorway.plate} jewel={JEWELS[hash(look.id) % JEWELS.length]!} />
+        </div>
+      )}
+    </div>
   );
 }

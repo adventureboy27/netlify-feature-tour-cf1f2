@@ -54,6 +54,7 @@ import { factionHeat, factionStanding } from '../../engine/world/faction';
 import { retiredTitlesOf } from '../../data/titles';
 import { beltPrefix } from '../../data/promotionIdentity';
 import type { TitleBlueprint } from '../../engine/types';
+import { TitleShowcase } from '../match/Belt';
 
 export function PromotionScreen() {
   const world = useGameStore((s) => s.world);
@@ -721,12 +722,11 @@ function IdentityPanel() {
         {belts.map((belt) => {
           const holders = belt.currentHolderIds.map((id) => world.wrestlers[id]?.name).filter(Boolean);
           return (
-            <li key={belt.id} className="flex items-start gap-2 rounded bg-neutral-950 p-1.5 text-[11px]">
-              <span
-                className="mt-0.5 h-3 w-3 shrink-0 rounded-sm"
-                style={{ backgroundColor: belt.colorway.plate }}
-                aria-hidden
-              />
+            <li key={belt.id} className="flex items-center gap-3 rounded bg-neutral-950 p-1.5 text-[11px]">
+              {/* The belt itself, drawn the way the match viewer draws it. */}
+              <span className="w-32 shrink-0 rounded-md bg-[radial-gradient(ellipse_at_50%_45%,#3a2a10,#0a0a0a_75%)] px-1.5 py-1.5" aria-hidden>
+                <TitleShowcase look={belt} className="w-full" />
+              </span>
               <span className="min-w-0 flex-1">
                 {/* Editable in place. A belt can be renamed for its twentieth
                     anniversary or when the company outgrows the name it
