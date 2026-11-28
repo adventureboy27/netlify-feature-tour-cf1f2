@@ -1098,6 +1098,47 @@ export type PromotionArchetype =
  * world title on day one would hand them a promotion's worth of credibility
  * for free. It comes from the tier instead — see PRESTIGE_BY_TIER.
  */
+/**
+ * How a belt is built, when the booker designed it rather than taking the
+ * house look. Every field is optional and the default is what the belt has
+ * always been: the tier's plate shape, an emblem and side plates seeded from
+ * the title, a stitched leather strap. Purely how it is drawn — nothing in
+ * the simulation reads it.
+ */
+export type BeltPlateShape =
+  | 'tier'
+  | 'shield'
+  | 'twin'
+  | 'octagon'
+  | 'screen'
+  | 'wings'
+  | 'oval'
+  | 'classic'
+  | 'hubcap'
+  | 'skull'
+  | 'bolt'
+  | 'flame'
+  | 'bigStar'
+  | 'grille'
+  | 'licensePlate';
+export type BeltEmblem = 'auto' | 'star' | 'globe' | 'crown' | 'eagle' | 'diamond' | 'skull' | 'bolt' | 'flame' | 'none';
+export type BeltSidePlates = 'auto' | 'round' | 'square' | 'diamond' | 'none';
+export type BeltStrap = 'leather' | 'chain' | 'snakeskin' | 'barbed' | 'tape' | 'rope' | 'denim';
+export interface BeltDesign {
+  plate?: BeltPlateShape;
+  /** An oversized novelty plate. */
+  giant?: boolean;
+  emblem?: BeltEmblem;
+  sides?: BeltSidePlates;
+  /** The jewels' colour. Absent: seeded from the title. */
+  jewel?: string;
+  strap?: BeltStrap;
+  /** The centre plate turns. */
+  spinner?: boolean;
+  /** A glowing edge in this colour. */
+  neon?: string | null;
+}
+
 export interface TitleBlueprint {
   /** Everything after the promotion prefix, e.g. "Heavyweight Title". */
   suffix: string;
@@ -1112,6 +1153,8 @@ export interface TitleBlueprint {
   holdersRequired?: number;
   /** Strap and plate. Defaults to the tier's scheme. */
   colorway?: { strap: string; plate: string };
+  /** How the belt is built, when the booker designed it. */
+  design?: BeltDesign;
 }
 
 
@@ -1131,6 +1174,8 @@ export interface Title {
   reignStartWeek: number;
   history: TitleReignRecord[];
   colorway: { strap: string; plate: string };
+  /** How the belt is built, when the booker designed it. Absent: the house look. */
+  design?: BeltDesign;
   /**
    * Set when the belt is retired. A retired championship keeps its whole
    * lineage — every reign, every change — but is not defended, does not run a

@@ -55,6 +55,7 @@ import { retiredTitlesOf } from '../../data/titles';
 import { beltPrefix } from '../../data/promotionIdentity';
 import type { TitleBlueprint } from '../../engine/types';
 import { TitleShowcase } from '../match/Belt';
+import { BeltDesigner } from '../components/BeltDesigner';
 
 export function PromotionScreen() {
   const world = useGameStore((s) => s.world);
@@ -608,6 +609,8 @@ function IdentityPanel() {
   const belts = titlesOf(world.titles, world.promotion.id);
   const retireTitle = useGameStore((s) => s.retireTitle);
   const editTitle = useGameStore((s) => s.editTitle);
+  /** The belt open in the designer, if any. */
+  const [designing, setDesigning] = useState<string | null>(null);
   const logoDataUrl = world.promotion.logoDataUrl;
 
   async function handleLogoFile(file: File | null) {
@@ -718,15 +721,33 @@ function IdentityPanel() {
         );
       })()}
 
+      {(() => {
+        const belt = designing ? belts.find((b) => b.id === designing) : undefined;
+        return belt ? (
+          <BeltDesigner
+            look={belt}
+            heading={belt.name}
+            saveLabel="Unveil it"
+            onSave={(colorway, design) => editTitle(belt.id, { colorway, design })}
+            onClose={() => setDesigning(null)}
+          />
+        ) : null;
+      })()}
+
       <ul className="flex flex-col gap-1">
         {belts.map((belt) => {
           const holders = belt.currentHolderIds.map((id) => world.wrestlers[id]?.name).filter(Boolean);
           return (
             <li key={belt.id} className="flex items-center gap-3 rounded bg-neutral-950 p-1.5 text-[11px]">
-              {/* The belt itself, drawn the way the match viewer draws it. */}
-              <span className="w-32 shrink-0 rounded-md bg-[radial-gradient(ellipse_at_50%_45%,#3a2a10,#0a0a0a_75%)] px-1.5 py-1.5" aria-hidden>
+              {/* The belt itself, drawn the way the match viewer draws it. Tap it to redesign it. */}
+              <button
+                type="button"
+                aria-label={`Design the ${belt.name}`}
+                onClick={() => setDesigning(belt.id)}
+                className="w-32 shrink-0 rounded-md bg-[radial-gradient(ellipse_at_50%_45%,#3a2a10,#0a0a0a_75%)] px-1.5 py-1.5 transition hover:brightness-125"
+              >
                 <TitleShowcase look={belt} className="w-full" />
-              </span>
+              </button>
               <span className="min-w-0 flex-1">
                 {/* Editable in place. A belt can be renamed for its twentieth
                     anniversary or when the company outgrows the name it
@@ -756,6 +777,14 @@ function IdentityPanel() {
               <span className="shrink-0 text-right text-neutral-400">
                 {holders.length > 0 ? holders.join(' & ') : <span className="text-neutral-600">vacant</span>}
               </span>
+              <button
+                type="button"
+                data-testid={`belt-design-${belt.id}`}
+                onClick={() => setDesigning(belt.id)}
+                className="shrink-0 rounded border border-amber-800/70 px-2 py-1 text-[10px] font-semibold text-amber-300 hover:bg-amber-950/50"
+              >
+                Design
+              </button>
               <button
                 type="button"
                 data-testid={`retire-belt-${belt.id}`}

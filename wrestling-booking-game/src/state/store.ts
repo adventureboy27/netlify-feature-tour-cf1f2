@@ -17,6 +17,7 @@ import {
 import { generateWrestlers } from '../engine/generate/wrestler';
 import type { Rng } from '../engine/rng';
 import type {
+  BeltDesign,
   Id,
   MatchRules,
   Promotion,
@@ -913,7 +914,10 @@ export interface GameStore {
    * challenge and what the belt is worth, so moving it under a reign would
    * rewrite history rather than change the future.
    */
-  editTitle: (titleId: Id, patch: { name?: string; blurb?: string; signatureStipulationId?: Id | null }) => void;
+  editTitle: (
+    titleId: Id,
+    patch: { name?: string; blurb?: string; signatureStipulationId?: Id | null; colorway?: { strap: string; plate: string }; design?: BeltDesign | null },
+  ) => void;
   /** Send somebody out on their terms. They go to the Legacy wall, not the pool. */
   retireWrestler: (wrestlerId: Id) => void;
   /**

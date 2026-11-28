@@ -265,6 +265,27 @@ describe('editing a belt that already has a lineage', () => {
     expect(world().titles.find((t) => t.id === belt.id)!.signatureStipulationId).toBeNull();
   });
 
+  it('takes a new design and colours, says so once, and keeps every reign', () => {
+    const belt = titlesOf(world().titles, world().promotion.id).find((t) => !t.vacant)!;
+    const historyBefore = belt.history.length;
+    const newsBefore = world().weeklyNews.length;
+    const design = { plate: 'hubcap' as const, spinner: true, strap: 'chain' as const, neon: '#22d3ee' };
+    useGameStore.getState().editTitle(belt.id, { colorway: { strap: '#111111', plate: '#c0c0c0' }, design });
+    const after = world().titles.find((t) => t.id === belt.id)!;
+    expect(after.design).toEqual(design);
+    expect(after.colorway).toEqual({ strap: '#111111', plate: '#c0c0c0' });
+    expect(after.history).toHaveLength(historyBefore);
+    expect(world().weeklyNews.slice(newsBefore).filter((n) => n.text.includes('brand-new look'))).toHaveLength(1);
+
+    // The same design again is not news.
+    useGameStore.getState().editTitle(belt.id, { design });
+    expect(world().weeklyNews.slice(newsBefore).filter((n) => n.text.includes('brand-new look'))).toHaveLength(1);
+
+    // Clearing it goes back to the house look.
+    useGameStore.getState().editTitle(belt.id, { design: null });
+    expect(world().titles.find((t) => t.id === belt.id)!.design).toBeUndefined();
+  });
+
   it('ignores an empty name rather than creating a nameless belt', () => {
     const belt = titlesOf(world().titles, world().promotion.id)[0]!;
     useGameStore.getState().editTitle(belt.id, { name: '   ' });

@@ -1,0 +1,17 @@
+/* A designed belt's moving parts (Belt.tsx): a spinner plate that turns, and a
+   neon edge that breathes. Both stop under reduced motion. */
+.belt-spin {
+  transform-box: view-box;
+  animation: belt-spin 2.4s linear infinite;
+}
+@keyframes belt-spin {
+  to { transform: rotate(360deg); }
+}
+.belt-neon { animation: belt-neon 1.6s ease-in-out infinite alternate; }
+@keyframes belt-neon {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .belt-spin, .belt-neon { animation: none; }
+}

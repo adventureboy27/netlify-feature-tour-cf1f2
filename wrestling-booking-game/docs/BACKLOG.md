@@ -7378,3 +7378,29 @@ The belt art (`ui/match/Belt.tsx`) gives each tier its own plate shape and seeds
 - **Shared drawing:** `TitleShowcase` draws a title's prize on its own. It's a belt, or the cup, crown, trophy, medal, ring or briefcase the title is named for, using a new `display` placement. Every row in the builder, the colour picker's preview, and the Promotion screen's belt list now use it.
 - **Matches the game:** the builder uses the id the title will actually get (`player-promotion-title-<n>`), so the belt you see in setup has the same emblem and jewels once you open the doors.
 - **Default colours:** an uncoloured belt now previews in its tier's own default colours (`colorwayFor`, now exported from `data/titles.ts`). Before, the chip showed gold for all of them, which wasn't what the game drew.
+
+## Belt designer
+
+Every championship belt can now be designed part by part (`ui/components/BeltDesigner.tsx`).
+
+**Where it opens:**
+- **Setup:** from the new-game championship builder. The "Design" button and the belt picture replace the old colour picker, and its test ids are kept.
+- **Promotion screen:** from every belt (the "Design" button or the belt picture). The save button there reads "Unveil it".
+
+**What you can choose:**
+- **Plate:** house (tier), crown shield, twin plates, oval, classic, slab, screen or wings. The wild ones are hubcap, big star, skull, lightning bolt, flame, car grille, and a scrap licence plate stamped "CHAMP".
+- **Centre emblem:** house, star, globe, crown, eagle, diamond, skull, bolt, flame or none.
+- **Side plates:** house, round, square, diamond or none.
+- **Jewel colour.**
+- **Strap:** leather, snakeskin, chain, barbed wire, duct tape, rope or denim.
+- **Strap and plate colours.**
+- **Wild extras:** giant plate, spinner (the plate turns), and a neon edge in six colours. The spinner and neon pulse stop under reduced motion.
+- **Shuffle / Go wild:** "Shuffle" picks a tidy random belt. "Go wild" throws everything at it.
+- **House look:** clears the design.
+
+**How it's stored and drawn:**
+- **Data:** `BeltDesign`, optional on `Title` and `TitleBlueprint` in `engine/types.ts`, so there's no schema bump. `createStartingTitles` carries it from setup into the game. `editTitle` now takes `colorway` and `design` too; a real change puts "The … has a brand-new look." on the wire once, and `null` clears it. Nothing in the sim reads it.
+- **Drawing:** `match/Belt.tsx` draws every option, with its own animations in `match/belt.css`. A belt with no design draws exactly as before: same seeded emblem, side plates and jewels. Because the drawing is shared, a designed belt looks the same in the builder, on the Promotion screen, and round a champion's waist in the match viewer.
+- **Overlay fix:** the designer renders into the page body, because the setup's blurred panels would otherwise pin a full-screen overlay inside themselves.
+
+**Tests and checks:** `titleLifecycle.test.ts` covers a redesign keeping every reign, saying so once, staying quiet on a repeat, and clearing back to the house look. Checked in the browser: four designs built in setup carried into the game, a mid-career redesign made one news line, and a designed belt was drawn on the champion at the end of a match.

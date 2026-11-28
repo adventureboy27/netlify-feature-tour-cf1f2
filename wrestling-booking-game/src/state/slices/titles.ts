@@ -97,6 +97,19 @@ export const createTitlesSlice: StateCreator<GameStore, [['zustand/immer', never
       if (patch.signatureStipulationId !== undefined) {
         title.signatureStipulationId = patch.signatureStipulationId;
       }
+      // A new look for the belt: strap and plate, and how it is built. One
+      // line on the wire when it actually changed — a company unveiling a
+      // new design is a story; a booker nudging a colour twice is not two.
+      const looks = (t: { colorway: unknown; design?: unknown }) => JSON.stringify([t.colorway, t.design ?? null]);
+      const before = looks(title);
+      if (patch.colorway) title.colorway = { ...patch.colorway };
+      if (patch.design !== undefined) {
+        if (patch.design) title.design = { ...patch.design };
+        else delete title.design;
+      }
+      if (looks(title) !== before) {
+        world.weeklyNews.push(wire('title', `The ${title.name} has a brand-new look.`, world.week, 'normal'));
+      }
     });
   },
 

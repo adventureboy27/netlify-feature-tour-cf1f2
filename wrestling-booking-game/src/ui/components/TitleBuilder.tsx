@@ -37,8 +37,9 @@
 // free. It comes from the tier instead.
 
 import { useState } from 'react';
-import { colorwayFor, defaultHolders, TITLE_COLORWAYS } from '../../data/titles';
+import { colorwayFor, defaultHolders } from '../../data/titles';
 import { TitleShowcase, type BeltLook } from '../match/Belt';
+import { BeltDesigner } from './BeltDesigner';
 import { Select } from './Select';
 import type { TitleBlueprint, TitleTier } from '../../engine/types';
 
@@ -84,97 +85,8 @@ function lookOf(belt: TitleBlueprint, index: number, prefix: string): BeltLook {
     tier: belt.tier,
     division: belt.division,
     colorway: belt.colorway ?? colorwayFor(belt.tier),
+    design: belt.design,
   };
-}
-
-function BeltPreview({ belt, index, prefix }: { belt: TitleBlueprint; index: number; prefix: string }) {
-  return (
-    <div className="flex flex-col items-center gap-3 rounded-xl border border-neutral-800 bg-[radial-gradient(ellipse_at_50%_40%,#3a2a10,#0a0a0a_70%)] px-6 py-5">
-      <TitleShowcase look={lookOf(belt, index, prefix)} className="w-full max-w-[280px] drop-shadow-[0_6px_10px_rgba(0,0,0,0.7)]" />
-      <div className="text-center text-xs font-semibold text-neutral-300">
-        {prefix} {belt.suffix || 'Championship'}
-      </div>
-    </div>
-  );
-}
-
-function ColorOverlay({
-  belt,
-  index,
-  prefix,
-  onChange,
-  onClose,
-}: {
-  belt: TitleBlueprint;
-  index: number;
-  prefix: string;
-  onChange: (colorway: { strap: string; plate: string }) => void;
-  onClose: () => void;
-}) {
-  const strap = belt.colorway?.strap ?? colorwayFor(belt.tier).strap;
-  const plate = belt.colorway?.plate ?? colorwayFor(belt.tier).plate;
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={onClose}>
-      <div
-        className="w-full max-w-sm rounded-lg border border-neutral-700 bg-neutral-900 p-4"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="mb-3 text-sm font-medium text-neutral-200">Strap and plate — {belt.suffix || 'Championship'}</div>
-
-        <BeltPreview belt={belt} index={index} prefix={prefix} />
-
-        <div className="mt-3 grid grid-cols-2 gap-3">
-          <label className="text-[10px] uppercase tracking-wider text-neutral-500">
-            Strap
-            <input
-              type="color"
-              data-testid="belt-color-strap"
-              value={strap}
-              onChange={(e) => onChange({ strap: e.target.value, plate })}
-              className="mt-1 h-9 w-full cursor-pointer rounded border border-neutral-700 bg-neutral-950"
-            />
-          </label>
-          <label className="text-[10px] uppercase tracking-wider text-neutral-500">
-            Plate
-            <input
-              type="color"
-              data-testid="belt-color-plate"
-              value={plate}
-              onChange={(e) => onChange({ strap, plate: e.target.value })}
-              className="mt-1 h-9 w-full cursor-pointer rounded border border-neutral-700 bg-neutral-950"
-            />
-          </label>
-        </div>
-
-        <div className="mt-3 text-[10px] uppercase tracking-wider text-neutral-500">Or start from</div>
-        <div className="mt-1 flex flex-wrap gap-1.5">
-          {TITLE_COLORWAYS.map((c) => (
-            <button
-              key={c.name}
-              type="button"
-              data-testid={`belt-swatch-${c.name.replace(/\s+/g, '-')}`}
-              title={c.name}
-              onClick={() => onChange({ strap: c.strap, plate: c.plate })}
-              className="flex h-7 w-7 overflow-hidden rounded border border-neutral-700"
-            >
-              <span className="h-full w-1/2" style={{ backgroundColor: c.strap }} />
-              <span className="h-full w-1/2" style={{ backgroundColor: c.plate }} />
-            </button>
-          ))}
-        </div>
-
-        <button
-          type="button"
-          data-testid="belt-color-done"
-          onClick={onClose}
-          className="mt-4 w-full rounded bg-emerald-600 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-500"
-        >
-          Done
-        </button>
-      </div>
-    </div>
-  );
 }
 
 export function TitleBuilder({
@@ -199,10 +111,10 @@ export function TitleBuilder({
         const holders = belt.holdersRequired ?? defaultHolders(belt.tier);
         return (
           <div key={index} className="flex items-center gap-3 rounded-lg border border-neutral-800 bg-neutral-950 p-2.5">
-            {/* The belt itself, as the game will draw it. Tap it for colours. */}
+            {/* The belt itself, as the game will draw it. Tap it to design it. */}
             <button
               type="button"
-              aria-label={`See and recolour the ${belt.suffix}`}
+              aria-label={`Design the ${belt.suffix}`}
               onClick={() => setColorPickerIndex(index)}
               className="w-36 shrink-0 self-stretch rounded-md bg-[radial-gradient(ellipse_at_50%_45%,#3a2a10,#0a0a0a_75%)] px-2 transition hover:brightness-125"
             >
@@ -237,7 +149,7 @@ export function TitleBuilder({
                 </div>
                 <button
                   type="button"
-                  aria-label={`Choose colors for ${belt.suffix}`}
+                  aria-label={`Design the ${belt.suffix}`}
                   data-testid={`belt-colors-${index}`}
                   onClick={() => setColorPickerIndex(index)}
                   className="shrink-0 flex items-center gap-1.5 rounded border border-neutral-800 px-2 py-1.5 text-xs text-neutral-300 hover:border-neutral-500"
@@ -247,7 +159,7 @@ export function TitleBuilder({
                     style={{ backgroundColor: belt.colorway?.plate ?? colorwayFor(belt.tier).plate }}
                     aria-hidden
                   />
-                  Colors
+                  Design
                 </button>
               </div>
             </div>
@@ -260,11 +172,10 @@ export function TitleBuilder({
       )}
 
       {editing && colorPickerIndex !== null && (
-        <ColorOverlay
-          belt={editing}
-          index={colorPickerIndex}
-          prefix={prefix}
-          onChange={(colorway) => update(colorPickerIndex, { colorway })}
+        <BeltDesigner
+          look={lookOf(editing, colorPickerIndex, prefix)}
+          heading={`${prefix} ${editing.suffix || 'Championship'}`}
+          onSave={(colorway, design) => update(colorPickerIndex, { colorway, design: design ?? undefined })}
           onClose={() => setColorPickerIndex(null)}
         />
       )}

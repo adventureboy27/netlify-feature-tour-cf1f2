@@ -180,6 +180,7 @@ export function createStartingTitles(
     interimSinceWeek: null,
     history: [],
     colorway: blueprint.colorway ?? colorwayFor(blueprint.tier),
+    ...(blueprint.design ? { design: blueprint.design } : {}),
     signatureStipulationId: blueprint.signatureStipulationId,
     stipulationRequired: blueprint.stipulationRequired ?? false,
     holdersRequired: blueprint.holdersRequired ?? defaultHolders(blueprint.tier),
