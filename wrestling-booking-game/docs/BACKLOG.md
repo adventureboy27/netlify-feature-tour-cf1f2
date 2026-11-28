@@ -7299,3 +7299,7 @@ Gemini restyled the match viewer like a 1960s comic book, on the `gemini/graphic
 - **Not changed:** layout, coordinates, exports, props, `data-testid`s and reduced-motion fallbacks.
 - **Also fixed:** a type error in `bestMatches.test.ts`.
 - **Checks:** tsc is clean, and all 3633 tests pass. Renders were checked in the arena, backyard and gym, plus the star reveal.
+
+## Portraits broken in the single-file build
+
+In `npm run play`'s single file (and any production build), the roster's portraits and the wrestlers in the match viewer drew as flat colour squares and blocks. The dev server was fine. Every asset is inlined in a build, and an SVG inlines as URL-encoded text with spaces and single quotes. `ComposedPortrait`'s CSS mask put that into an unquoted `url(...)`, which the browser rejects, so the mask was dropped and each tinted layer filled its whole box with colour. It's fixed with a quoted `cssUrl()`, plus `ui/paperdoll/cssUrl.test.ts`. Checked by opening the rebuilt file directly: the roster matches the dev server, and match figures draw properly.

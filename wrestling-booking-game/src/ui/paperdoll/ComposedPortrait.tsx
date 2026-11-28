@@ -31,10 +31,19 @@ import type { ComposedLook, Worn } from './assignLook';
 
 const LAYER_CLASS = 'absolute inset-0 h-full w-full object-contain';
 
+/**
+ * A CSS url(), quoted. In the built game (and the single-file copy) every
+ * asset is inlined, and an SVG inlines as URL-encoded text with spaces and
+ * single quotes in it: unquoted, url() rejects that, the mask is dropped, and
+ * the whole box paints flat in the layer's colour. Dev serves plain paths,
+ * which is why this only ever broke in a build.
+ */
+export const cssUrl = (url: string) => `url("${url.replace(/["\\\n]/g, (c) => (c === '\n' ? '' : `\\${c}`))}")`;
+
 export function maskOnly(url: string): CSSProperties {
   return {
-    WebkitMaskImage: `url(${url})`,
-    maskImage: `url(${url})`,
+    WebkitMaskImage: cssUrl(url),
+    maskImage: cssUrl(url),
     WebkitMaskSize: 'contain',
     maskSize: 'contain',
     WebkitMaskRepeat: 'no-repeat',
