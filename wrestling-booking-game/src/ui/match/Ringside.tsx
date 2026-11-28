@@ -1,6 +1,16 @@
 // The people at the ring who are not wrestling: the referee, a guest in the
-// striped shirt, the managers on the floor — drawn in bold Jack Kirby ink
-// contours and crosshatching.
+// striped shirt, the managers on the floor.
+//
+// Drawn rather than built from portrait art — an official has no paper-doll
+// look of his own — but in the same ink as the wrestlers, and with a real
+// face where there is one: a guest referee is a wrestler, and wears his own
+// head on the shirt; a manager who is one of the roster does the same.
+//
+// The figure only has the joints its job needs: standing or down on one
+// knee, and one working arm (the counting hand, the pointing hand, the hand
+// that waves for the bell). MatchStage moves it.
+//
+// Inked like a 1960s comic book: heavy black contours, halftone dot shading.
 
 import { memo, useMemo } from 'react';
 import { assignLook, lookSubjectOf } from '../paperdoll/assignLook';
@@ -8,34 +18,44 @@ import { ComposedPortrait } from '../paperdoll/ComposedPortrait';
 import { BODY_RIG } from './rig';
 import type { Wrestler } from '../../engine/types';
 
+/** What a person at ringside is wearing. */
 export type Outfit = 'stripes' | 'suit' | 'security' | 'medic';
 
+/** The parts MatchStage animates. */
 export interface PersonParts {
+  /** Where they are: translate, and a turn onto their back when flattened. */
   root: HTMLDivElement;
   standing: SVGGElement;
   kneeling: SVGGElement;
+  /** The working arm, standing and kneeling. Turns about the shoulder. */
   arm: SVGGElement;
   kneelArm: SVGGElement;
+  /** The back of the head, over the face: his back is to us (and to the ring). */
   back: SVGGElement;
 }
 
+/** The drawing's own box. Feet on the bottom edge. */
 export const PERSON_VIEW = { w: 60, h: 150 };
+/** Shoulder of the working arm, standing and kneeling, in the drawing's units. */
 const SHOULDER = { x: 41, y: 41 };
 const KNEEL_DROP = 46;
 
 const SKIN = '#d4966a';
 const INK = '#0a0a0d';
 
+/** A face for the head: the wrestler's own, a photo, or plain. */
 export interface Face {
   wrestler?: Wrestler;
   photoDataUrl?: string;
   initials?: string;
 }
 
+/** The head, at (cx, cy) with radius r: a wrestler's own head cut from their art, a photo, or drawn. */
 function Head({ face, cx, cy, r }: { face: Face; cx: number; cy: number; r: number }) {
   const subject = face.wrestler ? lookSubjectOf(face.wrestler) : undefined;
   const look = subject ? assignLook(subject) : null;
   if (look && face.wrestler) {
+    // The head region of the 512 portrait, scaled so its width fills the circle.
     const rig = BODY_RIG[face.wrestler.gender];
     const SCALE = 0.86;
     const px = (x: number) => 50 + ((x / 512) * 100 - 50) * SCALE;
@@ -65,6 +85,7 @@ function Head({ face, cx, cy, r }: { face: Face; cx: number; cy: number; r: numb
         </>
       ) : (
         <>
+          {/* Short dark hair, two eyes and a set mouth: an official, not a character. */}
           <path d={`M ${cx - r},${cy - 1} Q ${cx - r},${cy - r - 2} ${cx},${cy - r - 1.5} Q ${cx + r},${cy - r - 2} ${cx + r},${cy - 1} Q ${cx + r * 0.5},${cy - r * 0.55} ${cx - r},${cy - 1} Z`} fill={INK} />
           <path d={`M ${cx - r * 0.55},${cy - 1.5} L ${cx - r * 0.15},${cy - 0.5} M ${cx + r * 0.55},${cy - 1.5} L ${cx + r * 0.15},${cy - 0.5}`} stroke={INK} strokeWidth={1.3} strokeLinecap="round" />
           <circle cx={cx - r * 0.35} cy={cy + 1.2} r={1.1} fill={INK} />
@@ -81,11 +102,13 @@ function Head({ face, cx, cy, r }: { face: Face; cx: number; cy: number; r: numb
   );
 }
 
+/** Shirt and trousers. `dy` lowers the upper body (kneeling). */
 function Torso({ outfit, dy, stripes }: { outfit: Outfit; dy: number; stripes: string }) {
   const shirt = outfit === 'stripes' ? `url(#${stripes})` : outfit === 'security' ? '#ffd230' : outfit === 'medic' ? '#f7f4eb' : '#262b38';
   return (
     <g transform={`translate(0 ${dy})`}>
       <path d="M 19,40 C 15,52 15,62 16,74" stroke={INK} strokeWidth={9.5} strokeLinecap="round" fill="none" />
+      {/* The far arm, hanging. */}
       <path d="M 19,40 C 15,52 15,62 16,74" stroke={outfit === 'stripes' || outfit === 'medic' ? '#f5f2e9' : outfit === 'security' ? '#ffd230' : '#262b38'} strokeWidth={6} strokeLinecap="round" fill="none" />
       <path d="M 16,66 L 16,76" stroke={INK} strokeWidth={8} strokeLinecap="round" />
       <path d="M 16,66 L 16,76" stroke={SKIN} strokeWidth={5} strokeLinecap="round" />
@@ -108,6 +131,7 @@ function Torso({ outfit, dy, stripes }: { outfit: Outfit; dy: number; stripes: s
   );
 }
 
+/** Something in the working hand: drawn hanging from the fist, turning with the arm. */
 export type PersonHeld = 'chair' | 'can' | 'kendo';
 
 function HeldThing({ held }: { held: PersonHeld }) {
@@ -133,6 +157,7 @@ function HeldThing({ held }: { held: PersonHeld }) {
 }
 
 function ArmShape({ outfit, held }: { outfit: Outfit; held?: PersonHeld }) {
+  // Hanging straight down from the shoulder; turned about it to point or count.
   return (
     <>
       {held && <HeldThing held={held} />}
@@ -154,10 +179,14 @@ export const Person = memo(function Person({
 }: {
   outfit: Outfit;
   face: Face;
+  /** What is in the working hand, if anything. */
   held?: PersonHeld;
+  /** Unique on the page: names the stripe pattern. */
   id: string;
   onParts: (parts: PersonParts | null) => void;
 }) {
+  // Collected as the refs fire, handed over once the set is complete. The
+  // callbacks are made once, so a re-render does not hand them over again.
   const register = useMemo(() => {
     const parts: Partial<PersonParts> = {};
     const made = new Map<keyof PersonParts, (el: Element | null) => void>();
@@ -185,6 +214,7 @@ export const Person = memo(function Person({
             <rect width={3} height={10} fill={INK} />
           </pattern>
         </defs>
+        {/* On his feet. */}
         <g ref={register('standing')}>
           <path d="M 24,84 L 23,144 M 36,84 L 37,144" stroke={INK} strokeWidth={11} strokeLinecap="round" />
           <path d="M 24,84 L 23,144 M 36,84 L 37,144" stroke="#222530" strokeWidth={7} strokeLinecap="round" />
@@ -195,7 +225,9 @@ export const Person = memo(function Person({
             <ArmShape outfit={outfit} held={held} />
           </g>
         </g>
+        {/* Down on one knee, beside a cover. */}
         <g ref={register('kneeling')} style={{ opacity: 0 }}>
+          {/* One knee on the mat behind, the other foot planted in front. */}
           <path d="M 25,128 L 17,144 L 3,145 M 36,128 L 49,126 L 50,144" stroke={INK} strokeWidth={11} strokeLinecap="round" strokeLinejoin="round" fill="none" />
           <path d="M 25,128 L 17,144 L 3,145 M 36,128 L 49,126 L 50,144" stroke="#222530" strokeWidth={7} strokeLinecap="round" strokeLinejoin="round" fill="none" />
           <path d="M 46,146 L 56,146" stroke={INK} strokeWidth={5.5} strokeLinecap="round" />
@@ -207,6 +239,7 @@ export const Person = memo(function Person({
             </g>
           </g>
         </g>
+        {/* His back to the ring: the back of his head over his face. */}
         <g ref={register('back')} style={{ opacity: 0 }}>
           <circle cx={30} cy={18.5} r={10.8} fill={INK} stroke={INK} strokeWidth={2} />
           <path d="M 23,24 Q 30,28 37,24" stroke="#453222" strokeWidth={1.6} fill="none" />
@@ -216,6 +249,7 @@ export const Person = memo(function Person({
   );
 });
 
+/** Initials for somebody with no art at all. */
 export const initialsOf = (name: string) =>
   name
     .split(/\s+/)

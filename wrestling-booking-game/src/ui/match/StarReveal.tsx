@@ -1,10 +1,18 @@
-// The stars, after the match: big, gold, bevelled, and heavily inked like a
-// Jack Kirby comic title splash, counting up a quarter at a time to exactly
-// what the simulation gave the match, followed by a vintage comic caption box.
+// The stars, after the match: big, gold and bevelled, counting up a quarter
+// at a time to exactly what the simulation gave the match, then a line that
+// sums it up (starQuote.ts) — the verdict, and the real reason for it.
+//
+// The count-up is only the reveal. The rating was decided once, at the end
+// (sim/matchRating.ts): the stars land on it and nothing in the climb says
+// anything the result does not.
+//
+// Inked like a comic title splash, the line in a yellow caption box.
 
 import { useEffect, useMemo, useState } from 'react';
 
+/** Milliseconds between quarter stars as they count up. */
 const QUARTER_MS = 150;
+/** A breath after the last quarter before the line comes in. */
 const QUOTE_AFTER_MS = 450;
 
 const R_OUT = 48;
@@ -12,6 +20,7 @@ const R_IN = 20;
 const INK = '#0a0a0d';
 
 type Pt = [number, number];
+/** The star's ten points, outer then inner alternating, the first straight up. */
 const POINTS: Pt[] = Array.from({ length: 10 }, (_, i) => {
   const a = -Math.PI / 2 + (i * Math.PI) / 5;
   const r = i % 2 === 0 ? R_OUT : R_IN;
@@ -19,6 +28,10 @@ const POINTS: Pt[] = Array.from({ length: 10 }, (_, i) => {
 });
 const OUTLINE = POINTS.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(' ');
 
+/**
+ * The bevel: ten triangles from the centre, each lit by how squarely it faces
+ * a light up and to the left. Lighter faces toward it, darker away.
+ */
 const FACETS = POINTS.map((p, i) => {
   const q = POINTS[(i + 1) % 10]!;
   const mx = (p[0] + q[0]) / 2 - 50;
@@ -29,6 +42,7 @@ const FACETS = POINTS.map((p, i) => {
   return { points: `50,50 ${p[0].toFixed(2)},${p[1].toFixed(2)} ${q[0].toFixed(2)},${q[1].toFixed(2)}`, lit };
 });
 
+/** Gold from shadow (0) to highlight (1). */
 function gold(t: number): string {
   const stops: [number, [number, number, number]][] = [
     [0, [168, 98, 4]],
@@ -48,6 +62,7 @@ function gold(t: number): string {
   return 'rgb(255,248,178)';
 }
 
+/** One star, filled `fill` of the way across (0-1). */
 function Star({ fill, index, popped }: { fill: number; index: number; popped: boolean }) {
   const clip = `sr-clip-${index}`;
   return (
@@ -64,8 +79,9 @@ function Star({ fill, index, popped }: { fill: number; index: number; popped: bo
           <stop offset="100%" stopColor="#fffbe6" stopOpacity={0} />
         </radialGradient>
       </defs>
-      {/* Heavy comic ink drop shadow & recessed empty slot */}
+      {/* A hard ink shadow under the slot. */}
       <polygon points={OUTLINE} transform="translate(4 5)" fill={INK} />
+      {/* The empty slot: a dark, recessed star the gold fills into. */}
       <polygon points={OUTLINE} fill="#1f1a10" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
       <g clipPath={`url(#${clip})`}>
         {FACETS.map((f, i) => (
@@ -73,6 +89,7 @@ function Star({ fill, index, popped }: { fill: number; index: number; popped: bo
         ))}
         <polygon points={OUTLINE} fill="none" stroke={INK} strokeWidth={3.8} strokeLinejoin="round" />
         <polygon points={OUTLINE} fill={`url(#sr-gloss-${index})`} />
+        {/* The glint, kept inside the star. */}
         <path d="M 36,40 Q 42,28 50,22" clipPath={`url(#sr-shape-${index})`} stroke="#fffde8" strokeWidth={2.8} strokeLinecap="round" fill="none" opacity={0.9} />
       </g>
     </svg>
@@ -113,7 +130,7 @@ export function StarReveal({ stars, quote, onDismiss }: { stars: number; quote: 
           </div>
         ))}
       </div>
-      {/* Classic Golden Age yellow comic caption box with heavy black border & offset ink shadow */}
+      {/* The line, in a yellow comic caption box with an offset ink shadow. */}
       <p
         data-testid="star-quote"
         className={`max-w-[78%] border-[3px] border-[#0a0a0d] bg-[#f7e279] px-6 py-3 text-center font-serif text-[clamp(17px,2.2vw,28px)] font-bold italic leading-snug text-[#0a0a0d] transition-all duration-700 ${quoteIn ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'}`}

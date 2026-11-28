@@ -1,6 +1,16 @@
-// A star's moment: the building is theirs, framed like a Jack Kirby splash
-// panel with heavy black borders, Ben-Day halftone backing, and bold comic
-// action lettering.
+// A star's moment: the building is theirs.
+//
+// For a main eventer (or bigger) the whole room is reacting to — walking
+// out, a big moment, a win — the big screen over the entrance fills with
+// their face and their name, a banner with their name drops either side of
+// it, and every lamp in the rig swings to their colour (Arena.tsx). If they
+// have just won it and the room is with them, it rains confetti.
+//
+// Everything is placed in the arena picture's own units (VIEW), so it sits
+// on the screen and the rig wherever the stage is drawn.
+//
+// Framed like a comic splash panel: heavy black borders, halftone backing,
+// outlined block lettering.
 
 import { memo } from 'react';
 import { assignLook, lookSubjectOf } from '../paperdoll/assignLook';
@@ -9,6 +19,7 @@ import { VIEW } from './Arena';
 import type { Wrestler } from '../../engine/types';
 import type { Mood } from './crowd';
 
+/** Their colour: what they wear, or gold if what they wear has none. */
 export function starColorOf(w: Wrestler): string {
   const subject = lookSubjectOf(w);
   const look = subject ? assignLook(subject) : null;
@@ -16,8 +27,10 @@ export function starColorOf(w: Wrestler): string {
 }
 
 const pct = (n: number, of: number) => `${(n / of) * 100}%`;
+/** The big screen over the entrance, in picture units (Arena.tsx). */
 const SCREEN = { x: 430, y: 30, w: 340, h: 118 };
 
+/** Confetti, placed by arithmetic so it falls the same way every time. */
 const CONFETTI = Array.from({ length: 60 }, (_, i) => {
   const frac = (n: number) => n - Math.floor(n);
   const a = frac(Math.sin(i * 12.9898) * 43758.5453);
@@ -25,6 +38,7 @@ const CONFETTI = Array.from({ length: 60 }, (_, i) => {
   return { x: a * 100, delay: b * 1.6, every: 2.2 + a * 1.6, drift: (b - 0.5) * 14, spin: 300 + a * 500, kind: i % 4 };
 });
 
+/** Head and shoulders, from their own art (or their photo). */
 export function Bust({ star }: { star: Wrestler }) {
   if (star.photoDataUrl) return <img src={star.photoDataUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />;
   const subject = lookSubjectOf(star);
@@ -44,7 +58,7 @@ export const StarMoment = memo(function StarMoment({ star, mood, victory, color,
   const tint = angry ? '#e02424' : color;
   return (
     <div className="pointer-events-none absolute inset-0" aria-hidden>
-      {/* The big screen: comic splash panel with heavy black border & Ben-Day dots */}
+      {/* The big screen: their face and their name, flashing. */}
       {screen && <div
         className={`${victory ? "mv-starscreen mv-starhold" : "mv-starscreen"} absolute overflow-hidden`}
         style={{
@@ -90,7 +104,7 @@ export const StarMoment = memo(function StarMoment({ star, mood, victory, color,
           )}
         </div>
       </div>}
-      {/* Comic-inked banners either side of the screen */}
+      {/* Banners either side of the screen, dropping from the rig. */}
       {banners && [300, 900].map((x) => (
         <div
           key={x}
@@ -134,6 +148,7 @@ export const StarMoment = memo(function StarMoment({ star, mood, victory, color,
   );
 });
 
+/** A win the room loves: it rains confetti, in front of everything. */
 export const Confetti = memo(function Confetti({ color, u }: { color: string; u: number }) {
   return (
     <div className="pointer-events-none absolute inset-0" aria-hidden>
