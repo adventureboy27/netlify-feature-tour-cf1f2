@@ -1,0 +1,31 @@
+/* The title and setup backdrop (ArenaBackdrop.tsx): the spots sweep, the
+   crowd bobs. Slow on purpose — this is a menu, not a match. */
+
+.ab-beam {
+  transform-box: view-box;
+  animation: ab-sweep 8s ease-in-out infinite alternate;
+}
+@keyframes ab-sweep {
+  from { transform: rotate(calc(-1 * var(--ab-swing, 8deg))); }
+  to { transform: rotate(var(--ab-swing, 8deg)); }
+}
+
+.ab-crowd { animation: ab-bob 1.6s ease-in-out infinite alternate; }
+.ab-crowd-1 { animation-duration: 1.3s; animation-delay: -0.4s; }
+.ab-crowd-2 { animation-duration: 1.9s; animation-delay: -0.9s; }
+.ab-crowd-3 { animation-duration: 1.45s; animation-delay: -0.2s; }
+@keyframes ab-bob {
+  from { transform: translateY(0); }
+  to { transform: translateY(-3px); }
+}
+
+/* A title tile settling in, one after another. */
+.ab-tile-in { animation: ab-tile-in 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+@keyframes ab-tile-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ab-beam, .ab-crowd, .ab-tile-in { animation: none; }
+}
