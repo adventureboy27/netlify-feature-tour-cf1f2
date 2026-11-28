@@ -18,6 +18,8 @@ import type { ReactNode } from 'react';
 export type Screen =
   | 'office'
   | 'booking'
+  /** Everything about tonight that is not the card: officials, vignettes, the rest of the week, the calls. */
+  | 'showPrep'
   | 'promotion'
   | 'roster'
   | 'territories'
@@ -67,7 +69,8 @@ const SIDEBAR_GROUPS: { label: string; items: SidebarItem[] }[] = [
     label: 'Tonight',
     items: [
       { id: 'office', label: 'Office', blurb: 'Talk to your talent, and answer the calls only you can make.' },
-      { id: 'booking', label: 'Card', blurb: "This week's show, slot by slot." },
+      { id: 'booking', label: 'Card', blurb: "This week's show — drag the roster into it." },
+      { id: 'showPrep', label: 'Show prep', blurb: 'Officials, vignettes, the calls, and what everybody else does this week.' },
       { id: 'results', label: 'Results', blurb: 'What actually happened, all at once.' },
     ],
   },

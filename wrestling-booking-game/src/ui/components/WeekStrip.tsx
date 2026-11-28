@@ -17,6 +17,8 @@ export interface WeekState {
   /** Calls and offers waiting on an answer. */
   officeWaiting: number;
   booked: number;
+  /** Show-stopping calls (weather, ring, truck, no-show) still unanswered. */
+  callsWaiting: number;
   slots: number;
   /** A show has run and its results have not been opened yet. */
   resultsUnread: boolean;
@@ -29,6 +31,7 @@ export function WeekStrip({ state, screen, onNavigate, onRunShow, accent }: { st
   const steps: { id: Screen; label: string; note: string; attention: boolean; done: boolean }[] = [
     { id: 'office', label: 'Office', note: state.officeWaiting > 0 ? `${state.officeWaiting} waiting` : 'quiet', attention: state.officeWaiting > 0, done: state.officeWaiting === 0 },
     { id: 'booking', label: 'Card', note: `${state.booked} of ${state.slots} booked`, attention: false, done: state.slots > 0 && state.booked >= state.slots },
+    { id: 'showPrep', label: 'Show prep', note: state.callsWaiting > 0 ? `${state.callsWaiting} call${state.callsWaiting === 1 ? '' : 's'}` : 'ready', attention: state.callsWaiting > 0, done: state.callsWaiting === 0 },
     { id: 'results', label: 'Results', note: state.hasResults ? 'last show' : 'none yet', attention: false, done: false },
   ];
   // The progress line counts the two things a week needs before the show:
@@ -47,8 +50,10 @@ export function WeekStrip({ state, screen, onNavigate, onRunShow, accent }: { st
       { label: 'Next week', go: () => onNavigate('booking') }
     : state.officeWaiting > 0 && screen !== 'office'
       ? { label: 'Answer the office', go: () => onNavigate('office') }
-      : screen !== 'booking'
+      : screen !== 'booking' && screen !== 'showPrep'
         ? { label: 'Go to the card', go: () => onNavigate('booking') }
+        : screen === 'booking'
+        ? { label: 'Show prep', go: () => onNavigate('showPrep') }
         : { label: 'Run the show', go: onRunShow };
   return (
     <div data-testid="week-strip" className="relative flex items-center gap-1 border-t border-white/5 bg-black/30 px-4 py-2">

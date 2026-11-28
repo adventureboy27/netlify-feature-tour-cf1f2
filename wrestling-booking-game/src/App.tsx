@@ -7,6 +7,7 @@ import type { Id } from './engine/types';
 import { weekLine } from './engine/world/calendar';
 import { useGameStore } from './state/store';
 import { BookingScreen } from './ui/screens/BookingScreen';
+import { ShowPrepScreen } from './ui/screens/ShowPrepScreen';
 import { OfficeScreen } from './ui/screens/OfficeScreen';
 import { PromotionScreen } from './ui/screens/PromotionScreen';
 import { FreeAgentsScreen } from './ui/screens/FreeAgentsScreen';
@@ -179,6 +180,7 @@ export default function App() {
               officeWaiting: (world.pendingEvent ? 1 : 0) + world.approachOffers.length,
               booked: world.currentCard.filter((s) => new Set(s.participants.map((p) => p.side)).size >= 2).length,
               slots: world.currentCard.length,
+              callsWaiting: [world.pendingWeatherCall, world.pendingRingCall, world.pendingTruckCall, world.pendingNoShowCall].filter(Boolean).length,
               resultsUnread: false,
               hasResults: Boolean(lastShow),
               folded: Boolean(world.folded),
@@ -208,11 +210,18 @@ export default function App() {
           )}
           {screen === 'booking' && (
             <BookingScreen
-              onWatchSpecial={(special) => goTo({ screen: 'matchViewer', params: { special } })}
               onRunShow={runShow}
+              onShowPrep={() => resetTo('showPrep')}
               onOpenSlot={(slotIndex, cast) =>
                 goTo({ screen: cast ? 'matchSetup' : 'slotPicker', params: { slotIndex } })
               }
+            />
+          )}
+          {screen === 'showPrep' && (
+            <ShowPrepScreen
+              onWatchSpecial={(special) => goTo({ screen: 'matchViewer', params: { special } })}
+              onRunShow={runShow}
+              onBackToCard={() => resetTo('booking')}
             />
           )}
           {screen === 'promotion' && <PromotionScreen />}

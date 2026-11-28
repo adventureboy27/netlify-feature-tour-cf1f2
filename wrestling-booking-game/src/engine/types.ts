@@ -1670,8 +1670,13 @@ export interface SegmentRole {
   role: 'competitor' | 'manager' | 'referee';
 }
 
+/** What the card builder draws a match as: see data/matchFormats.ts. Display only — the sim reads the people, not this. */
+export type MatchFormatId = 'singles' | 'tag' | 'tripleThreat' | 'fourWay' | 'sixMan' | 'handicap' | 'eightMan' | 'tripleTag' | 'battleRoyal';
+
 export interface Segment {
   slot: number; // 0 = opener ... last = main event
+  /** The shape the booker picked in the card builder. Display only; absent means "whatever its people make". */
+  format?: MatchFormatId;
   /** Managers at ringside, by side. */
   managerIds?: { managerId: Id; forSide: number }[];
   /** Assigned official from the referee pool. */

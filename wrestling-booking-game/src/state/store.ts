@@ -18,6 +18,7 @@ import { generateWrestlers } from '../engine/generate/wrestler';
 import type { Rng } from '../engine/rng';
 import type {
   BeltDesign,
+  MatchFormatId,
   Id,
   MatchRules,
   Promotion,
@@ -674,6 +675,8 @@ export interface GameStore {
   importRosterFile: (raw: string) => { added: number; problems: string[] };
   setSegmentParticipant: (slot: number, wrestlerId: Id, side: number) => void;
   removeSegmentParticipant: (slot: number, wrestlerId: Id) => void;
+  /** The shape a match is built as in the card builder; anybody who no longer fits goes back to the roster. */
+  setSegmentFormat: (slot: number, format: MatchFormatId) => void;
   setSegmentRules: (slot: number, rules: Partial<MatchRules>) => void;
   /** Cast a dark match slot — sits alongside the card, never airs. */
   setDarkMatchParticipant: (slot: number, wrestlerId: Id, side: number) => void;

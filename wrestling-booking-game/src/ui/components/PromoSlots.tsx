@@ -17,6 +17,7 @@ import { confrontationAvailable } from '../../engine/sim/confrontation';
 import { billedAs } from '../../engine/generate/nickname';
 import { Select } from './Select';
 import type { Wrestler } from '../../engine/types';
+import type { World } from '../../state/world';
 
 export function PromoSlots() {
   const world = useGameStore((s) => s.world);
@@ -146,6 +147,34 @@ export function PromoSlots() {
  * not exist. That is availability, not advice: what the game will not do is
  * tell you which of the ones you *can* book is a good idea.
  */
+/**
+ * Which confrontations a slot's pair can actually have, by what is between
+ * them. Shared with the card builder (ui/card/CardBuilder.tsx), so both
+ * offer exactly the same list.
+ */
+export function offeredConfrontations(world: World, index: number) {
+  const slot = world.currentPromos[index];
+  if (!slot) return [];
+  const speaker = slot.promoSpeakerId ? world.wrestlers[slot.promoSpeakerId] : null;
+  const opposite = slot.confrontationOppositeId ? world.wrestlers[slot.confrontationOppositeId] : null;
+  const sameGroup = Boolean(
+    speaker &&
+      opposite &&
+      world.stables.some((g) => g.disbandedWeek === null && g.memberIds.includes(speaker.id) && g.memberIds.includes(opposite.id)),
+  );
+  const eitherIsChampion = Boolean([speaker, opposite].some((w) => w && world.titles.some((t) => !t.vacant && t.currentHolderIds.includes(w.id))));
+  const eitherIsSpokenFor = Boolean(
+    [speaker, opposite].some(
+      (w) => w && world.relationships.some((r) => (r.type === 'married' || r.type === 'dating') && (r.aId === w.id || r.bId === w.id)),
+    ),
+  );
+  return speaker && opposite
+    ? CONFRONTATIONS.filter((c) =>
+        confrontationAvailable(c, { speaker, opposite, allies: sameGroup, championship: eitherIsChampion, romance: eitherIsSpokenFor }),
+      )
+    : CONFRONTATIONS.filter((c) => c.requires === 'none');
+}
+
 function ConfrontationCast({ index }: { index: number }) {
   const world = useGameStore((s) => s.world);
   const setConfrontation = useGameStore((s) => s.setConfrontation);

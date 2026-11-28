@@ -16,12 +16,14 @@ import { signedReferees, isAvailable as refereeIsAvailable } from '../../engine/
 import { stipulationById } from '../../data/stipulations';
 import { familyById } from '../../data/matchProps';
 import { usableUnitsForFamily } from '../../engine/economy/matchProps';
+import { matchFormatById, overflowFor } from '../../data/matchFormats';
 import type { Id, Wrestler } from '../../engine/types';
 
 type CardBuilderSlice = Pick<
   GameStore,
   | 'setSegmentParticipant'
   | 'removeSegmentParticipant'
+  | 'setSegmentFormat'
   | 'setDarkMatchParticipant'
   | 'removeDarkMatchParticipant'
   | 'setSegmentRules'
@@ -56,6 +58,24 @@ export const createCardBuilderSlice: StateCreator<GameStore, [['zustand/immer', 
       const segment = state.world?.currentCard[slot];
       if (!segment) return;
       segment.participants = segment.participants.filter((p) => p.wrestlerId !== wrestlerId);
+    });
+  },
+
+  setSegmentFormat: (slot, formatId) => {
+    set((state) => {
+      const segment = state.world?.currentCard[slot];
+      if (!segment || segment.systemForced) return;
+      const format = matchFormatById(formatId);
+      const out = new Set(overflowFor(segment, format));
+      segment.participants = segment.participants.filter((p) => !out.has(p.wrestlerId));
+      segment.format = formatId;
+      // A battle royal is a stipulation as well as a shape; leaving one stops being one.
+      if (format.stipulationId && segment.stipulation !== format.stipulationId) {
+        segment.stipulation = format.stipulationId;
+        segment.gearUnitIds = undefined;
+      } else if (!format.stipulationId && segment.stipulation === 'battleRoyal') {
+        segment.stipulation = null;
+      }
     });
   },
 
