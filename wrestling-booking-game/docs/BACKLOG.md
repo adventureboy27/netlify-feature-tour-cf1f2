@@ -7303,3 +7303,27 @@ Gemini restyled the match viewer like a 1960s comic book, on the `gemini/graphic
 ## Portraits broken in the single-file build
 
 In `npm run play`'s single file (and any production build), the roster's portraits and the wrestlers in the match viewer drew as flat colour squares and blocks. The dev server was fine. Every asset is inlined in a build, and an SVG inlines as URL-encoded text with spaces and single quotes. `ComposedPortrait`'s CSS mask put that into an unquoted `url(...)`, which the browser rejects, so the mask was dropped and each tinted layer filled its whole box with colour. It's fixed with a quoted `cssUrl()`, plus `ui/paperdoll/cssUrl.test.ts`. Checked by opening the rebuilt file directly: the roster matches the dev server, and match figures draw properly.
+
+## Roster screen redesign
+
+The roster now uses the whole widescreen window. The right pane, which used to stop at a narrow column and leave the rest dark, is a full-width dossier.
+
+- **List cards** (`ui/components/RosterCard.tsx`, roster only; the shared `WrestlerRow` used everywhere else is unchanged):
+  - Top row: portrait, name, and an alignment badge (face blue, heel red, tweener amber), plus gold CHAMP for a title holder.
+  - Bottom row: POP / CON / MOM pills with a word and a sliver of bar, a red INJ badge with the weeks out, and the mood face.
+- **Dossier** (`WrestlerDetailBody`, new `layout="dossier"`; every other screen keeps the single-column `stack` layout, with the same order and content):
+  - **Hero strip:** portrait, name, "push · archetype · style · age", alignment, division, and belts with weeks held.
+  - **Summary boxes:** Popularity, Condition and Momentum, each with a word, a bar, and what it means tonight.
+  - **Warnings box:** going, stale, shunned, on leave, hurt.
+  - **Left column:** Ring profile (all eight meters, 2 × 4, a word beside each bar), Scout report callout, and Tag team & locker room (partners and Kick, chemistry chips, feuds, reach, and traits & ambitions as labelled pills).
+  - **Right column:** Morale & usage (a big mood, weeks off, and big role toggles), then Contract & deal (wage, weeks left, status, severance, the perks drawer, and Repackage and Release on an action bar).
+  - **Career:** full width underneath, hidden while empty.
+- **Word grades, not numbers** (`ui/components/grades.ts`): §0 stands, so every meter gets a word.
+  - Stats: Elite, Strong, Solid, Fair, Weak.
+  - Condition: Peak, Good, Worn, Hurting, Broken down.
+  - Momentum: Red hot, Rising, Steady, Cooling, Ice cold. Its bands are centred on 50, where everybody starts.
+- **What doesn't match the mockup:**
+  - There's no weight class in the game, so the "Heavyweight" in the mockup is the belt's name.
+  - "Weeks off" is shown as a read-out styled like a segmented control. It's still set on the booking screen, where that decision is made.
+- **Responsive:** the summary boxes sit beside the name at 1536px and up, and below it on narrower screens. The two dossier columns start at 1280px. Checked at 1440 and 1920, with a healthy wrestler and with an injured one.
+- **Tests and checks:** every `data-testid`, filter, sort, role toggle, the perks drawer, and the repackage, release and retire actions are kept. tsc is clean and the full suite passes.

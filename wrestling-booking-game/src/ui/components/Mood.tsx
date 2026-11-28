@@ -165,7 +165,7 @@ export function MoodLine({
     <div>
       <div className="mt-1 flex items-center gap-1.5">
         <MoodFace wrestler={wrestler} settings={settings} size={size} />
-        <span className={`shrink-0 text-[10px] font-semibold ${look.ink}`}>{moodLabel(band)}</span>
+        <span className={`shrink-0 font-semibold ${size === 'lg' ? 'text-lg' : 'text-[10px]'} ${look.ink}`}>{moodLabel(band)}</span>
         {Math.abs(moved) >= 0.5 && (
           <span
             className={`shrink-0 text-[10px] ${moved > 0 ? 'text-emerald-400' : 'text-rose-400'}`}
@@ -176,7 +176,7 @@ export function MoodLine({
           </span>
         )}
         {wrestler.moraleNote && (
-          <span className="truncate text-[10px] text-neutral-400">{wrestler.moraleNote}</span>
+          <span className={`truncate text-neutral-400 ${size === 'lg' ? 'text-xs' : 'text-[10px]'}`}>{wrestler.moraleNote}</span>
         )}
       </div>
       {/* The rest of what this week actually did to them — weeklyMorale works

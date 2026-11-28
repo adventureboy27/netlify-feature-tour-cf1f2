@@ -7,11 +7,16 @@
 // release/role/repackage — without leaving the screen or losing your place
 // in the list. `WrestlerDetailBody` (`ui/components/WrestlerDetail.tsx`) is
 // the same content `WrestlerDetailScreen` shows when a name is tapped from
-// somewhere with no list of its own to embed it in.
+// somewhere with no list of its own to embed it in; here it takes its wide
+// 'dossier' layout, which fills the right of a widescreen window instead of
+// leaving it dark. The list uses RosterCard, which puts popularity,
+// condition and momentum on every row so people can be compared without a
+// click each.
 
 import { useMemo, useState } from 'react';
 import { useGameStore } from '../../state/store';
-import { MotivationKey, WrestlerRow } from '../components/WrestlerRow';
+import { MotivationKey } from '../components/WrestlerRow';
+import { RosterCard } from '../components/RosterCard';
 import { WrestlerDetailBody } from '../components/WrestlerDetail';
 import { teamOf, groupOf, canFormGroup, TEAM_PROBLEM_TEXT } from '../../engine/world/tagTeams';
 import { titlesHeldBy } from '../../data/titles';
@@ -131,18 +136,20 @@ export function RosterScreen({
         </span>
       </div>
 
-      {/* One toolbar: find someone, narrow the list, then put it in order. */}
-      <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-neutral-800 bg-neutral-900/60 p-2">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[380px_minmax(0,1fr)] 2xl:grid-cols-[420px_minmax(0,1fr)]">
+        {/* ---- left: find someone, narrow the list, put it in order, pick ---- */}
+        <div className="flex min-w-0 flex-col gap-3 rounded-xl border border-neutral-800 bg-neutral-900/60 p-3 lg:sticky lg:top-4">
+      <div className="flex flex-col gap-2.5">
         <input
           type="text"
           data-testid="roster-search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search by name"
-          className="w-48 rounded border border-neutral-800 bg-neutral-950 px-2 py-1.5 text-xs placeholder:text-neutral-600"
+          className="w-full rounded-lg border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm placeholder:text-neutral-600"
         />
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 text-[10px] uppercase tracking-wide text-neutral-500">Show</span>
+          <span className="mr-1 w-12 text-[10px] uppercase tracking-wide text-neutral-500">Show</span>
           {FILTERS.map(({ key, label }) => (
             <button
               key={key}
@@ -158,21 +165,19 @@ export function RosterScreen({
               {label}
             </button>
           ))}
+          {searchActive && (
+            <button
+              type="button"
+              data-testid="roster-clear-search"
+              onClick={clearSearch}
+              className="rounded-full px-2.5 py-1 text-[11px] font-semibold text-neutral-500 ring-1 ring-inset ring-neutral-800 hover:text-neutral-200"
+            >
+              Clear
+            </button>
+          )}
         </div>
-        {searchActive && (
-          <button
-            type="button"
-            data-testid="roster-clear-search"
-            onClick={clearSearch}
-            className="text-[11px] text-neutral-500 underline decoration-dotted hover:text-neutral-300"
-          >
-            Clear
-          </button>
-        )}
-      </div>
-
-      <div className="mb-3 flex flex-wrap items-center gap-1.5">
-        <span className="mr-1 text-[10px] uppercase tracking-wide text-neutral-500">Sort by</span>
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="mr-1 w-12 text-[10px] uppercase tracking-wide text-neutral-500">Sort by</span>
         {(Object.keys(SORTS) as SortKey[]).map((key) => (
           <button
             key={key}
@@ -188,9 +193,9 @@ export function RosterScreen({
           </button>
         ))}
       </div>
+      </div>
 
-      <div className="grid grid-cols-[380px_1fr] gap-4">
-        <div className="flex max-h-[75vh] flex-col gap-1.5 overflow-y-auto pr-1">
+        <div className="flex max-h-[calc(100vh-17rem)] min-h-[320px] flex-col gap-1.5 overflow-y-auto pr-1">
           {roster.length === 0 && fullRoster.length > 0 ? (
             <div className="rounded border border-neutral-800 bg-neutral-900 p-3 text-sm text-neutral-500">
               Nobody matches that search.{' '}
@@ -205,14 +210,11 @@ export function RosterScreen({
           ) : (
             roster.map((w) => (
               <div key={w.id} data-testid={`roster-${w.id}`}>
-                <WrestlerRow
+                <RosterCard
                   wrestler={w}
                   settings={world.settings}
                   titles={world.titles}
                   stables={world.stables}
-                  territoryId={world.showSetup.territoryId}
-                  territoryName={world.territories.find((t) => t.id === world.showSetup.territoryId)?.name}
-                  compact
                   selected={w.id === activeId}
                   onClick={() => setSelectedId(w.id)}
                 />
@@ -220,20 +222,21 @@ export function RosterScreen({
             ))
           )}
         </div>
+        </div>
 
-        <div className="rounded-lg border border-neutral-800 bg-neutral-900 p-4">
+        {/* ---- right: the selected wrestler's dossier, the full remaining width ---- */}
+        <div className="min-w-0 flex-1">
           {active ? (
-            <div className="max-w-2xl">
-              <WrestlerDetailBody
-                wrestler={active}
-                editable
-                onNavigateWrestler={onSelectWrestler}
-                onRepackage={onRepackage}
-                onOpenFeuds={onOpenFeuds}
-              />
-            </div>
+            <WrestlerDetailBody
+              wrestler={active}
+              editable
+              layout="dossier"
+              onNavigateWrestler={onSelectWrestler}
+              onRepackage={onRepackage}
+              onOpenFeuds={onOpenFeuds}
+            />
           ) : (
-            <p className="text-sm text-neutral-500">
+            <p className="rounded-xl border border-neutral-800 bg-neutral-900 p-4 text-sm text-neutral-500">
               {fullRoster.length === 0 ? 'Nobody on the roster yet.' : 'Nobody matches that search.'}
             </p>
           )}
