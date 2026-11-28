@@ -67,10 +67,9 @@ function resizeBelts(count: number, previous: TitleBlueprint[]): TitleBlueprint[
   return next;
 }
 
-export function NewGameScreen() {
+export function NewGameScreen({ onBack }: { onBack?: () => void } = {}) {
   const newGame = useGameStore((s) => s.newGame);
   const newGameFromPlan = useGameStore((s) => s.newGameFromPlan);
-  const continueGame = useGameStore((s) => s.continueGame);
 
   const [step, setStep] = useState<1 | 2 | 3>(1);
 
@@ -249,21 +248,20 @@ export function NewGameScreen() {
           the card, and this business decides absolutely everything else.
         </p>
 
-        {saved && (
-          <section className="mx-auto mt-5 flex max-w-4xl items-center justify-between gap-3 rounded-xl border-2 border-neutral-950 bg-emerald-950/80 px-4 py-2.5 shadow-[4px_4px_0_#000]">
-            <div className="text-sm">
-              <span className="font-bold">{saved.promotionName}</span>
-              <span className="ml-2 text-xs text-emerald-200/70">Saved at week {saved.week}</span>
-            </div>
+        {/* No "Continue" here: choosing New Promotion on the title screen
+            already answered that. The save is still offered there, and the
+            last step still asks before a new game replaces it. */}
+        {onBack && (
+          <div className="mx-auto mt-4 max-w-4xl">
             <button
               type="button"
-              data-testid="continue-game"
-              onClick={() => continueGame()}
-              className="rounded-lg bg-emerald-500 px-4 py-1.5 text-sm font-black text-neutral-950 hover:bg-emerald-400"
+              data-testid="new-game-back"
+              onClick={onBack}
+              className="text-xs font-semibold text-neutral-400 hover:text-neutral-200"
             >
-              Continue
+              ← Back to the title screen
             </button>
-          </section>
+          </div>
         )}
 
         {/* For somebody who wants to see the game before deciding anything

@@ -7422,3 +7422,5 @@ Every championship belt can now be designed part by part (`ui/components/BeltDes
 **Theme pass:** one CSS layer in `index.css` applies the poster look to the idioms the older screens share (section lists → ink edges and amber selection, section headers in poster type, outer panels with hard shadows), so Office, Finance, Promotion and the rest match the new screens without per-screen rewrites. Free agents and The competition now use the roster's dossier layout (read-only).
 
 **Checks:** tsc, full suite (3641 pass), `matchFormats.test.ts`. Driven in the browser: rail→space, click-to-add, swap between matches, drag back to a list, format change to four-way, promo click-to-add, Show prep, and every sidebar screen at 1440px.
+
+**Follow-ups:** the new-game screen no longer offers "Continue" (picking New Promotion already answered that; the title screen still has it, and the last step still asks before replacing a save) — a "Back to the title screen" link replaces it. The Card says plainly when the roster is too thin to fill it (a Backyard start signs two people on purpose) with a link to Free agents.

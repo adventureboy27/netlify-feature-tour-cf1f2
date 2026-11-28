@@ -21,11 +21,13 @@ export function BookingScreen({
   onRunShow,
   onOpenSlot,
   onShowPrep,
+  onFreeAgents,
 }: {
   onRunShow: () => void;
   /** A match's own Cast/Rules/Stakes screen. `cast` says whether it already has both sides filled. */
   onOpenSlot: (slotIndex: number, cast: boolean) => void;
   onShowPrep: () => void;
+  onFreeAgents?: () => void;
 }) {
   const world = useGameStore((s) => s.world);
   const autoFill = useGameStore((s) => s.autoFillCard);
@@ -40,6 +42,11 @@ export function BookingScreen({
   const theme = promotionTheme(world.promotion.identity);
   // The calls stop the night until they are answered. They are answered on
   // Show prep; the card only says they are there.
+  // A backyard start signs two people and leaves the rest in the free-agent
+  // pool on purpose. "Fill the card" can only book who is signed, so a thin
+  // roster says so — a fact about the roster, not advice about the card.
+  const signed = world.promotion.rosterIds.filter((id) => world.wrestlers[id]?.role === 'wrestler').length;
+  const thin = signed < world.currentCard.length * 2;
   const calls = [world.pendingWeatherCall, world.pendingRingCall, world.pendingTruckCall, world.pendingNoShowCall].filter(Boolean).length;
 
   return (
@@ -87,6 +94,19 @@ export function BookingScreen({
           </button>
         </div>
       </header>
+
+      {thin && (
+        <div data-testid="thin-roster" className="mb-4 flex items-center justify-between gap-3 rounded-xl border-2 border-neutral-950 bg-sky-950/70 px-4 py-2.5 text-sm text-sky-100 shadow-[3px_3px_0_#000]">
+          <span>
+            {signed === 1 ? 'One wrestler is' : `${signed} wrestlers are`} signed — enough for {Math.floor(signed / 2)} of tonight&rsquo;s {world.currentCard.length} matches. Everybody else is still a free agent.
+          </span>
+          {onFreeAgents && (
+            <button type="button" data-testid="thin-roster-hire" onClick={onFreeAgents} className="shrink-0 rounded-lg bg-sky-400 px-3 py-1.5 text-xs font-black text-neutral-950 hover:bg-sky-300">
+              Free agents →
+            </button>
+          )}
+        </div>
+      )}
 
       {calls > 0 && (
         <button

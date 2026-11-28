@@ -78,7 +78,7 @@ export default function App() {
   }, [world, saveNow]);
 
   if (!world) {
-    if (preGameView === 'newGame') return <NewGameScreen />;
+    if (preGameView === 'newGame') return <NewGameScreen onBack={() => setPreGameView('title')} />;
     if (preGameView === 'settings') return <SettingsScreen onBack={() => setPreGameView('title')} />;
     return (
       <TitleScreen
@@ -218,6 +218,7 @@ export default function App() {
             <BookingScreen
               onRunShow={runShow}
               onShowPrep={() => resetTo('showPrep')}
+              onFreeAgents={() => resetTo('freeAgents')}
               onOpenSlot={(slotIndex, cast) =>
                 goTo({ screen: cast ? 'matchSetup' : 'slotPicker', params: { slotIndex } })
               }
