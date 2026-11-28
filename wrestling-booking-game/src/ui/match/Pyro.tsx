@@ -3,7 +3,8 @@
 // white-hot core), each flickering at its own speed, sparks popping inside
 // it, embers thrown off the top, and a glow on the mat under it. The whole
 // thing rises and dies away (match.css mv-pyro); nothing here loops for
-// longer than the burst lasts.
+// longer than the burst lasts. Inked comic-style, with black energy dots
+// rimmed in gold bursting out round it.
 
 // The flame, in a 60×160 box, base at the bottom. Hand-drawn: uneven tongues,
 // one leaning, none symmetrical.
@@ -31,6 +32,18 @@ const EMBERS: readonly (readonly [number, number, number])[] = [
 ];
 
 /** A four-point sparkle, centred on 0,0. */
+/** Black energy dots with a gold rim, thrown out round the blast: x, y, radius, delay. */
+const KRACKLE: readonly (readonly [number, number, number, number])[] = [
+  [4, 72, 4.2, 0.08],
+  [56, 62, 4.8, 0.14],
+  [10, 32, 3.6, 0.22],
+  [50, 26, 4.0, 0.28],
+  [2, 110, 3.2, 0.16],
+  [58, 105, 3.8, 0.34],
+  [30, 6, 3.4, 0.2],
+];
+const INK = '#0a0a0d';
+
 const STAR = 'M 0,-5 L 1.2,-1.2 L 5,0 L 1.2,1.2 L 0,5 L -1.2,1.2 L -5,0 L -1.2,-1.2 Z';
 
 export function PyroBurst({ left, bottom, width, height }: { left: number; bottom: number; width: number; height: number }) {
@@ -39,26 +52,29 @@ export function PyroBurst({ left, bottom, width, height }: { left: number; botto
       {/* Light on the mat under it. */}
       <div
         className="mv-pyro-glow absolute"
-        style={{ left: '-60%', right: '-60%', bottom: '-4%', height: '14%', borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(255,200,90,0.75), rgba(255,120,30,0.25) 60%, transparent)' }}
+        style={{ left: '-60%', right: '-60%', bottom: '-4%', height: '14%', borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(255,215,64,0.85), rgba(255,90,20,0.3) 60%, transparent)' }}
       />
       <div className="mv-pyro absolute inset-0">
         <svg viewBox="0 0 60 160" className="absolute inset-0 h-full w-full overflow-visible" preserveAspectRatio="none">
           <g className="mv-flick-a" style={{ transformOrigin: '50% 100%', transformBox: 'fill-box' }}>
-            <path d={OUTER} fill="#ff6a17" stroke="#3a1404" strokeWidth={2.4} strokeLinejoin="round" />
+            <path d={OUTER} fill="#ff4a12" stroke={INK} strokeWidth={3.2} strokeLinejoin="round" />
           </g>
           <g className="mv-flick-b" style={{ transformOrigin: '50% 100%', transformBox: 'fill-box' }}>
-            <path d={MIDDLE} fill="#ffb428" stroke="#7a2c06" strokeWidth={1.2} strokeLinejoin="round" />
+            <path d={MIDDLE} fill="#ffc21f" stroke={INK} strokeWidth={1.8} strokeLinejoin="round" />
           </g>
           <g className="mv-flick-c" style={{ transformOrigin: '50% 100%', transformBox: 'fill-box' }}>
-            <path d={CORE} fill="#fff4c4" />
+            <path d={CORE} fill="#fff8d6" stroke={INK} strokeWidth={1} />
           </g>
+          {KRACKLE.map(([kx, ky, kr, delay], i) => (
+            <circle key={`k${i}`} cx={kx} cy={ky} r={kr} fill={INK} stroke="#ffd633" strokeWidth={1.3} className="mv-spark" style={{ animationDelay: `${delay}s` }} />
+          ))}
           {SPARKS.map(([x, up, delay, size], i) => (
             <g key={i} transform={`translate(${x} ${160 - up * 150}) scale(${size})`}>
-              <path d={STAR} className="mv-spark" fill="#fffbe8" stroke="#ffd34a" strokeWidth={0.6} style={{ animationDelay: `${delay}s` }} />
+              <path d={STAR} className="mv-spark" fill="#fffbe8" stroke={INK} strokeWidth={0.8} style={{ animationDelay: `${delay}s` }} />
             </g>
           ))}
           {EMBERS.map(([x, drift, delay], i) => (
-            <circle key={i} cx={x} cy={14} r={1.6} className="mv-ember" fill="#ffcf5a" style={{ animationDelay: `${delay}s`, ['--mv-drift' as string]: `${drift}px` }} />
+            <circle key={i} cx={x} cy={14} r={2} className="mv-ember" fill="#ffd23f" stroke={INK} strokeWidth={0.8} style={{ animationDelay: `${delay}s`, ['--mv-drift' as string]: `${drift}px` }} />
           ))}
         </svg>
       </div>

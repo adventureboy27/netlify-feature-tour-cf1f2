@@ -7289,3 +7289,13 @@ Every wrestler keeps their five best-rated matches on file (`CareerMarks.bestMat
 - **On the profile:** a "Best matches" section under the career record shows the stars, "vs. …", the event and its month and year, and Won / Lost / Draw / Hurt.
 - **Old saves:** no list until a wrestler's next match. Nothing was backfilled, because older matches only kept a rating, not who or where.
 - **Tests and checks:** `engine/career/bestMatches.test.ts` covers what's kept, the top-five order and tie rule, and ignoring matches the wrestler wasn't in. Checked on a real profile after 30 weeks.
+
+## Comic-ink restyle of the match viewer (from Gemini)
+
+Gemini restyled the match viewer like a 1960s comic book, on the `gemini/graphics-revamp` branch. Its reply came back with most of the SVG/JSX markup stripped, so the files couldn't be dropped in as sent. Its changes were applied by hand onto the current files. The CSS came through intact.
+
+- **What changed:** heavy black ink outlines (`INK`) on the ring, posts, ropes, pads, steps, barricades, rig, rooms and ringside people. Halftone dot patterns (`mv-benday`, `mv-benday-light`) shade the mat, skirt, big screen and banners. The crowd is in four-colour comic hues with a rim light. Camera flashes are inked four-point starbursts with energy dots. A panel border runs round the stage. Pyro is inked and throws black energy dots. The big screen, banners and star moment use Impact-style lettering with ink strokes. The quote after the match sits in a yellow caption box with an offset shadow. Belts and prizes have solid ink outlines.
+- **Left out of Gemini's version:** two keyframe renames that would have broken animations (`mv-tv-rush` and `mv-tv-pop` were renamed but their users weren't), and an Impact font on the backyard bedsheet, which stays in marker pen.
+- **Not changed:** layout, coordinates, exports, props, `data-testid`s and reduced-motion fallbacks.
+- **Also fixed:** a type error in `bestMatches.test.ts`.
+- **Checks:** tsc is clean, and all 3633 tests pass. Renders were checked in the arena, backyard and gym, plus the star reveal.

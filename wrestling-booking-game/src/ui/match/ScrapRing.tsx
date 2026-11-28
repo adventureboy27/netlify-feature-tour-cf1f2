@@ -8,10 +8,13 @@
 //
 // Drawn only; Arena.tsx decides when, and hands over where the ring is. Every
 // "random" detail comes from a fixed seed, so it is the same ring every show
-// — they built it once.
+// — they built it once. Inked in the same heavy comic contours as the rest
+// of the room.
 
 import { memo, useMemo } from 'react';
 import { markerPath, markerText, markerWidth } from './markerFont';
+
+const INK = '#0a0a0d';
 
 export type ScrapGeo = {
   mat: { backY: number; frontY: number; backL: number; backR: number; frontL: number; frontR: number };
@@ -55,7 +58,9 @@ export function ScrapRope({ x1, y1, x2, y2, kind, w = 3.4, sag = 0, shadow = fal
   const d = `M ${x1},${y1} Q ${mx},${my} ${x2},${y2}`;
   return (
     <g fill="none" strokeLinecap="round">
-      {shadow && <path d={d} transform="translate(0 2)" stroke="#000" strokeWidth={w + 2.5} opacity={0.28} />}
+      {shadow && <path d={d} transform="translate(0 2.2)" stroke={INK} strokeWidth={w + 3} opacity={0.38} />}
+      {/* The ink outline, then the rope inside it. */}
+      <path d={d} stroke={INK} strokeWidth={w + 2.4} />
       <path d={d} stroke={c.base} strokeWidth={w} />
       {/* The lay: dark turns along it, offset top and bottom so they slant like strands. */}
       <path d={d} transform={`translate(0 ${(w * 0.18).toFixed(2)})`} stroke={c.twist} strokeWidth={w * 0.45} strokeDasharray={`${(w * 0.5).toFixed(2)} ${(w * 0.7).toFixed(2)}`} opacity={0.9} />
@@ -71,9 +76,10 @@ function Knot({ x, y, kind, side, w = 3.4 }: { x: number; y: number; kind: numbe
   const tail = `M ${x + side * 3},${y + 2} q ${side * 6},${8} ${side * 2},${16 + kind * 3}`;
   return (
     <g strokeLinecap="round" fill="none">
+      <path d={tail} stroke={INK} strokeWidth={w * 0.8 + 2} />
       <path d={tail} stroke={c.base} strokeWidth={w * 0.8} />
       <path d={tail} stroke={c.twist} strokeWidth={w * 0.7} strokeDasharray="2 2.5" opacity={0.7} />
-      <ellipse cx={x} cy={y} rx={w * 1.5} ry={w * 1.2} fill={c.base} stroke={c.twist} strokeWidth={1.2} />
+      <ellipse cx={x} cy={y} rx={w * 1.5} ry={w * 1.2} fill={c.base} stroke={INK} strokeWidth={1.6} />
       <path d={`M ${x - w},${y - 1} q ${w},${w * 1.4} ${w * 2},0`} stroke={c.twist} strokeWidth={1} />
     </g>
   );
@@ -87,12 +93,12 @@ export function ScrapPost({ x, top, bottom, width, lean = 0, tone = 0 }: { x: nu
   const fill = ['#8d6b45', '#7b6550', '#9a7a52', '#6f5a45'][tone % 4]!;
   return (
     <g transform={`rotate(${lean} ${x} ${bottom})`}>
-      <rect x={x - width / 2} y={top} width={width} height={bottom - top} fill={fill} />
-      <rect x={x + width / 2 - width * 0.3} y={top} width={width * 0.3} height={bottom - top} fill="#000" opacity={0.25} />
+      <rect x={x - width / 2} y={top} width={width} height={bottom - top} fill={fill} stroke={INK} strokeWidth={2} />
+      <rect x={x + width / 2 - width * 0.3} y={top} width={width * 0.3} height={bottom - top} fill={INK} opacity={0.3} />
       <path d={`M ${x - width * 0.25},${top + 6} l 1,${(bottom - top) * 0.4} M ${x},${top + 20} l -1,${(bottom - top) * 0.5} M ${x - width * 0.1},${top + (bottom - top) * 0.6} l 1,${(bottom - top) * 0.3}`} stroke="#000" strokeOpacity={0.22} strokeWidth={1} />
       {/* A sawn top, not quite square. */}
-      <polygon points={`${x - width / 2},${top} ${x + width / 2},${top - 2} ${x + width / 2},${top + 2} ${x - width / 2},${top + 3}`} fill="#c9a874" />
-      <circle cx={x - width * 0.15} cy={top + (bottom - top) * 0.78} r={1.1} fill="#2a2a2a" />
+      <polygon points={`${x - width / 2},${top} ${x + width / 2},${top - 2} ${x + width / 2},${top + 2} ${x - width / 2},${top + 3}`} fill="#d9b77e" stroke={INK} strokeWidth={1.2} />
+      <circle cx={x - width * 0.15} cy={top + (bottom - top) * 0.78} r={1.3} fill={INK} />
     </g>
   );
 }
@@ -192,7 +198,7 @@ function ApronTop({ geo }: { geo: ScrapGeo }) {
     <g>
       {boards.map((b, i) => (
         <g key={i}>
-          <polygon points={b.pts} fill={b.fill} stroke="#2e2116" strokeWidth={1.1} strokeLinejoin="round" />
+          <polygon points={b.pts} fill={b.fill} stroke={INK} strokeWidth={1.5} strokeLinejoin="round" />
           {b.nails.map(([x, y], n) => (
             <circle key={n} cx={x} cy={y} r={0.9} fill="#2b2b2b" />
           ))}
@@ -235,7 +241,8 @@ function Tarp({ geo }: { geo: ScrapGeo }) {
         </linearGradient>
       </defs>
       {/* The tarp hangs past the edge of the boards here and there. */}
-      <polygon points={`${P(0, 0)} ${P(1, 0)} ${P(1.012, 1)} ${P(-0.01, 1.04)}`} fill="url(#mv-tarp)" />
+      <polygon points={`${P(0, 0)} ${P(1, 0)} ${P(1.012, 1)} ${P(-0.01, 1.04)}`} fill="url(#mv-tarp)" stroke={INK} strokeWidth={2} />
+      <polygon points={`${P(0, 0)} ${P(1, 0)} ${P(1.012, 1)} ${P(-0.01, 1.04)}`} fill="url(#mv-benday)" opacity={0.4} />
       {/* Bleached where the sun gets it. */}
       <polygon points={`${P(0.55, 0)} ${P(0.95, 0)} ${P(0.8, 0.6)} ${P(0.5, 0.45)}`} fill="#a9c6e2" opacity={0.18} />
       <ellipse cx={q(0.25, 0.6)[0]} cy={q(0.25, 0.6)[1]} rx={70} ry={12} fill="#a9c6e2" opacity={0.12} />
@@ -260,11 +267,11 @@ function Tarp({ geo }: { geo: ScrapGeo }) {
       <ellipse cx={q(0.66, 0.7)[0]} cy={q(0.66, 0.7)[1]} rx={34} ry={7} fill="#2b2a24" opacity={0.22} />
       <ellipse cx={q(0.69, 0.68)[0]} cy={q(0.69, 0.68)[1]} rx={14} ry={3} fill="#2b2a24" opacity={0.18} />
       {/* Rip one, near the front: through to the boards, a flap folded back. */}
-      <polygon points={`${P(0.8, 0.72)} ${P(0.845, 0.7)} ${P(0.87, 0.78)} ${P(0.9, 0.8)} ${P(0.86, 0.9)} ${P(0.82, 0.86)} ${P(0.79, 0.8)}`} fill="#9a7447" stroke="#1d3d63" strokeWidth={2} strokeLinejoin="round" />
+      <polygon points={`${P(0.8, 0.72)} ${P(0.845, 0.7)} ${P(0.87, 0.78)} ${P(0.9, 0.8)} ${P(0.86, 0.9)} ${P(0.82, 0.86)} ${P(0.79, 0.8)}`} fill="#9a7447" stroke={INK} strokeWidth={2.2} strokeLinejoin="round" />
       {/* Frayed threads round the hole. */}
       <path d={`M ${P(0.8, 0.72)} l -3,-2 M ${P(0.79, 0.8)} l -4,1 M ${P(0.82, 0.86)} l -2,3 M ${P(0.86, 0.9)} l 1,4 M ${P(0.9, 0.8)} l 4,1`} stroke="#9cc0e6" strokeWidth={1} />
       {/* A long split by the near ropes, curling open. */}
-      <path d={`M ${P(0.12, 0.8)} L ${P(0.16, 0.83)} L ${P(0.2, 0.81)} L ${P(0.25, 0.85)} L ${P(0.22, 0.87)} L ${P(0.17, 0.86)} L ${P(0.13, 0.84)} Z`} fill="#8a6640" stroke="#1d3d63" strokeWidth={1.6} strokeLinejoin="round" />
+      <path d={`M ${P(0.12, 0.8)} L ${P(0.16, 0.83)} L ${P(0.2, 0.81)} L ${P(0.25, 0.85)} L ${P(0.22, 0.87)} L ${P(0.17, 0.86)} L ${P(0.13, 0.84)} Z`} fill="#8a6640" stroke={INK} strokeWidth={1.8} strokeLinejoin="round" />
       <path d={`M ${P(0.16, 0.83)} L ${P(0.2, 0.81)} L ${P(0.21, 0.79)} Z`} fill="#7fa6cf" />
       <path d={`M ${P(0.83, 0.75)} L ${P(0.85, 0.86)}`} stroke="#5a4129" strokeWidth={1} />
       <polygon points={`${P(0.845, 0.7)} ${P(0.87, 0.78)} ${P(0.905, 0.71)}`} fill="#7fa6cf" stroke="#2a4f7a" strokeWidth={0.8} />
@@ -282,7 +289,7 @@ function Tarp({ geo }: { geo: ScrapGeo }) {
         return <circle key={u} cx={x} cy={y} r={2.3} fill="none" stroke="#c9ced6" strokeWidth={1.4} />;
       })}
       {/* The hem itself, where it folds over the edge. */}
-      <path d={`M ${P(-0.01, 1.04)} L ${P(1.012, 1)}`} stroke="#2d5888" strokeWidth={2.5} />
+      <path d={`M ${P(-0.01, 1.04)} L ${P(1.012, 1)}`} stroke={INK} strokeWidth={3} />
     </g>
   );
 }
@@ -377,7 +384,7 @@ function FrontFace({ geo, name }: { geo: ScrapGeo; name: string }) {
       <rect x={L} y={top} width={W} height={H} fill="#1b140d" />
       {planks.map((b, i) => (
         <g key={i}>
-          <rect x={b.x + 0.6} y={b.y + 0.6} width={b.w - 1.2} height={b.h - 1.2} fill={b.fill} stroke="#2e2116" strokeWidth={1} />
+          <rect x={b.x + 0.6} y={b.y + 0.6} width={b.w - 1.2} height={b.h - 1.2} fill={b.fill} stroke={INK} strokeWidth={1.4} />
           <path d={`M ${b.x + 4},${b.y + b.h * 0.4} l ${b.w * 0.5},1 M ${b.x + b.w * 0.3},${b.y + b.h * 0.7} l ${b.w * 0.6},-1`} stroke="#000" strokeOpacity={0.12} strokeWidth={1} />
           <circle cx={b.x + 3} cy={b.y + 4} r={0.9} fill="#2b2b2b" />
           <circle cx={b.x + b.w - 3} cy={b.y + 4} r={0.9} fill="#2b2b2b" />
@@ -386,30 +393,30 @@ function FrontFace({ geo, name }: { geo: ScrapGeo; name: string }) {
       {/* Section C: a shipping pallet, stood on its edge — slats with gaps. */}
       <rect x={pallet.x} y={top} width={pallet.w} height={H} fill="#1b140d" />
       {[0, 1, 2, 3, 4].map((i) => (
-        <rect key={i} x={pallet.x + 1} y={top + 2 + i * (H / 5)} width={pallet.w - 2} height={H / 5 - 5} fill={i % 2 ? '#c8a877' : '#bd9c6a'} stroke="#2e2116" strokeWidth={1} />
+        <rect key={i} x={pallet.x + 1} y={top + 2 + i * (H / 5)} width={pallet.w - 2} height={H / 5 - 5} fill={i % 2 ? '#c8a877' : '#bd9c6a'} stroke={INK} strokeWidth={1.4} />
       ))}
       {[0.04, 0.47, 0.9].map((f) => (
-        <rect key={f} x={pallet.x + pallet.w * f} y={top} width={pallet.w * 0.06} height={H} fill="#a8875a" stroke="#2e2116" strokeWidth={1} />
+        <rect key={f} x={pallet.x + pallet.w * f} y={top} width={pallet.w * 0.06} height={H} fill="#a8875a" stroke={INK} strokeWidth={1.4} />
       ))}
       <text x={pallet.x + pallet.w * 0.25} y={top + H * 0.62} fontFamily="'Courier New', monospace" fontWeight={700} fontSize={9} fill="#3b2a1a" opacity={0.6}>
         HT · EPAL
       </text>
       {/* The door panel's paint, coming off. */}
-      <rect x={X(0.6) + 8} y={top + 8} width={X(0.78) - X(0.6) - 16} height={H - 16} fill="none" stroke="#3b5f3e" strokeWidth={2} />
+      <rect x={X(0.6) + 8} y={top + 8} width={X(0.78) - X(0.6) - 16} height={H - 16} fill="none" stroke={INK} strokeWidth={2} />
       <path d={`M ${X(0.63)},${top + 14} q 8,-3 14,4 q -6,5 -14,-4 Z M ${X(0.72)},${top + H - 18} q 10,-2 12,6 q -9,2 -12,-6 Z`} fill="#a8875a" opacity={0.8} />
       <circle cx={X(0.765)} cy={top + H / 2} r={3} fill="#c9b27a" />
       {/* A board off somebody's "No Trespassing" sign. */}
       <g transform={`rotate(-1.5 ${X(0.88)} ${top + 30})`}>
-        <rect x={X(0.8)} y={top + 21} width={X(0.97) - X(0.8)} height={20} fill="#e6dcc2" stroke="#2e2116" strokeWidth={1} />
+        <rect x={X(0.8)} y={top + 21} width={X(0.97) - X(0.8)} height={20} fill="#e6dcc2" stroke={INK} strokeWidth={1.4} />
         <text x={X(0.805)} y={top + 36} fontFamily="'Arial Black', Impact, sans-serif" fontSize={13} fill="#b2322b" letterSpacing={1}>
           O TRESPASSI
         </text>
       </g>
       {/* A brace nailed on crooked, across two sections. */}
-      <polygon points={`${X(0.2)},${top + 6} ${X(0.215)},${top + 2} ${X(0.42)},${blockTop - 6} ${X(0.405)},${blockTop - 2}`} fill="#a77d4e" stroke="#2e2116" strokeWidth={1} />
+      <polygon points={`${X(0.2)},${top + 6} ${X(0.215)},${top + 2} ${X(0.42)},${blockTop - 6} ${X(0.405)},${blockTop - 2}`} fill="#a77d4e" stroke={INK} strokeWidth={1.4} />
       <SprayName text={short.toUpperCase()} x={(L + R) / 2 - 20} y={top + H * 0.72} size={Math.min(42, 520 / Math.max(3, short.length))} color="#e2231a" />
       {/* Bottom edge: boards that never got cut to length. */}
-      <path d={`M ${L},${blockTop} l 40,2 l 60,-3 l 90,4 l 70,-2 l 110,3 l 80,-4 l 120,3 l 90,-1 l ${W - 660},2`} fill="none" stroke="#1b140d" strokeWidth={3} />
+      <path d={`M ${L},${blockTop} l 40,2 l 60,-3 l 90,4 l 70,-2 l 110,3 l 80,-4 l 120,3 l 90,-1 l ${W - 660},2`} fill="none" stroke={INK} strokeWidth={3.5} />
 
       {/* Up on blocks. Whatever was lying around. */}
       <rect x={L} y={blockTop} width={W} height={geo.skirtBottom - blockTop} fill="#0c0a08" opacity={0.85} />
@@ -423,8 +430,8 @@ function FrontFace({ geo, name }: { geo: ScrapGeo; name: string }) {
       <CinderBlock x={(L + R) / 2 - 30} y={blockTop} />
       <g>
         {/* Bricks, two of them, one on the other. */}
-        <rect x={X(0.7)} y={blockTop + 12} width={44} height={12} fill="#9e4a35" stroke="#5e2a1e" strokeWidth={1} />
-        <rect x={X(0.7) + 4} y={blockTop} width={44} height={12} fill="#a9533c" stroke="#5e2a1e" strokeWidth={1} />
+        <rect x={X(0.7)} y={blockTop + 12} width={44} height={12} fill="#9e4a35" stroke={INK} strokeWidth={1.5} />
+        <rect x={X(0.7) + 4} y={blockTop} width={44} height={12} fill="#a9533c" stroke={INK} strokeWidth={1.5} />
       </g>
       <CinderBlock x={R - 66} y={blockTop} />
     </g>
@@ -434,7 +441,7 @@ function FrontFace({ geo, name }: { geo: ScrapGeo; name: string }) {
 function CinderBlock({ x, y }: { x: number; y: number }) {
   return (
     <g>
-      <rect x={x} y={y} width={60} height={24} fill="#8d8f93" stroke="#5c5e62" strokeWidth={1.5} />
+      <rect x={x} y={y} width={60} height={24} fill="#8d8f93" stroke={INK} strokeWidth={1.8} />
       <rect x={x + 7} y={y + 6} width={18} height={12} fill="#5c5e62" />
       <rect x={x + 35} y={y + 6} width={18} height={12} fill="#5c5e62" />
       <path d={`M ${x + 2},${y + 3} l 10,2`} stroke="#b4b6ba" strokeWidth={1} />
@@ -510,7 +517,7 @@ function CardboardSign({ name, x, floorY, w, h, tilt, seed }: { name: string; x:
       {/* Its shadow on the boards behind, and on the grass. */}
       <path d={outline} transform="translate(4 -3)" fill="#000" opacity={0.3} />
       <ellipse cx={x + w / 2} cy={floorY + 1} rx={w * 0.55} ry={3} fill="#000" opacity={0.35} />
-      <path d={outline} fill="#c79e64" stroke="#8a6534" strokeWidth={1.2} strokeLinejoin="round" />
+      <path d={outline} fill="#c79e64" stroke={INK} strokeWidth={1.8} strokeLinejoin="round" />
       {/* Corrugation showing along the cut top, and a crease where the box folded. */}
       <path d={`M ${x + 3},${top + 3} ${Array.from({ length: Math.floor(w / 4) }, (_, i) => `l 2,${i % 2 ? -1.6 : 1.6}`).join(' ')}`} fill="none" stroke="#9c7742" strokeWidth={0.8} opacity={0.8} />
       <path d={`M ${x + w * (0.28 + rnd() * 0.1)},${top + 2} l 1,${h - 3}`} stroke="#a9834f" strokeWidth={1.3} opacity={0.7} />

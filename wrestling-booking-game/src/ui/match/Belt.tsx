@@ -42,8 +42,10 @@ function hash(s: string): number {
   return h >>> 0;
 }
 
-const JEWELS = ['#d1202f', '#1f6fd1', '#17a05a', '#7a3fd1', '#f2f2f2'] as const;
-const DEFAULT: BeltLook = { id: 'belt', tier: 'world', division: 'open', colorway: { strap: '#3a2214', plate: '#f1c40f' } };
+/** Comic-ink black, for every outline on a prize. */
+const INK = '#0a0a0d';
+const JEWELS = ['#e02434', '#1f78e0', '#1ab364', '#8644e0', '#fffdf5'] as const;
+const DEFAULT: BeltLook = { id: 'belt', tier: 'world', division: 'open', colorway: { strap: '#3a2214', plate: '#ffd026' } };
 
 /** The main plate's outline, by the kind of title. All centred on (60,20). */
 function plate(tier: Title['tier']): string {
@@ -125,7 +127,7 @@ const WORN: Record<Exclude<PrizeKind, 'belt'>, { carried: React.CSSProperties | 
 };
 
 function PrizeArt({ kind, metal, jewel }: { kind: Exclude<PrizeKind, 'belt'>; metal: string; jewel: string }) {
-  const ink = 'rgba(0,0,0,0.55)';
+  const ink = INK;
   const line = { stroke: ink, strokeWidth: 1.6, strokeLinejoin: 'round' as const };
   switch (kind) {
     case 'crown':
@@ -155,7 +157,7 @@ function PrizeArt({ kind, metal, jewel }: { kind: Exclude<PrizeKind, 'belt'>; me
           <path d="M 12,4 L 48,4 Q 48,34 30,40 Q 12,34 12,4 Z" fill={metal} {...line} />
           <rect x={26} y={39} width={8} height={12} fill={metal} {...line} />
           <path d="M 16,51 L 44,51 L 48,62 L 12,62 Z" fill={metal} {...line} />
-          <rect x={9} y={61} width={42} height={7} rx={1.5} fill="#2a2018" stroke="#0b0806" strokeWidth={1.2} />
+          <rect x={9} y={61} width={42} height={7} rx={1.5} fill="#2a2018" stroke={INK} strokeWidth={2} />
           <path d="M 17,7 L 24,7 L 22,30 Q 18,24 17,7 Z" fill="#fff" opacity={0.25} />
         </svg>
       );
@@ -167,7 +169,7 @@ function PrizeArt({ kind, metal, jewel }: { kind: Exclude<PrizeKind, 'belt'>; me
           <path d="M 25,12 L 31,16 L 40,4 L 43,7 L 33,24 L 31,38 L 19,38 L 17,24 L 7,7 L 10,4 L 19,16 Z" fill={metal} {...line} />
           <rect x={20} y={38} width={10} height={18} fill={metal} {...line} />
           <path d="M 12,56 L 38,56 L 41,66 L 9,66 Z" fill={metal} {...line} />
-          <rect x={5} y={65} width={40} height={12} rx={1.5} fill="#2a2018" stroke="#0b0806" strokeWidth={1.2} />
+          <rect x={5} y={65} width={40} height={12} rx={1.5} fill="#2a2018" stroke={INK} strokeWidth={2} />
           <rect x={14} y={68.5} width={22} height={5} fill={metal} opacity={0.9} />
         </svg>
       );
@@ -222,7 +224,7 @@ export function Prize({ look, n, raised }: { look: BeltLook; n: number; raised: 
 export function Belt({ look = DEFAULT, at = 'overhead' }: { look?: BeltLook; at?: BeltPlace }) {
   const seed = hash(look.id);
   const { strap, plate: metal } = look.colorway;
-  const ink = 'rgba(0,0,0,0.55)';
+  const ink = INK;
   const world = look.tier === 'world';
   const paired = look.tier === 'tag' || look.tier === 'trios';
   // A light strap takes dark stitching, a dark one light.
@@ -240,10 +242,10 @@ export function Belt({ look = DEFAULT, at = 'overhead' }: { look?: BeltLook; at?
       aria-hidden
     >
       {/* The strap: leather, stitched along both edges, snaps at the ends. */}
-      <path d="M 2,14 Q 20,10 40,10 L 80,10 Q 100,10 118,14 L 118,26 Q 100,30 80,30 L 40,30 Q 20,30 2,26 Z" fill={strap} stroke="#0b0806" strokeWidth={1.2} />
+      <path d="M 2,14 Q 20,10 40,10 L 80,10 Q 100,10 118,14 L 118,26 Q 100,30 80,30 L 40,30 Q 20,30 2,26 Z" fill={strap} stroke={INK} strokeWidth={2} />
       <path d="M 4,15.5 Q 20,12 40,12 L 80,12 Q 100,12 116,15.5 M 4,24.5 Q 20,28 40,28 L 80,28 Q 100,28 116,24.5" stroke={stitch} strokeWidth={0.7} strokeDasharray="1.6 1.4" fill="none" />
       {[5.5, 9, 111, 114.5].map((x) => (
-        <circle key={x} cx={x} cy={20} r={1.1} fill={metal} stroke="#000" strokeOpacity={0.4} strokeWidth={0.4} />
+        <circle key={x} cx={x} cy={20} r={1.1} fill={metal} stroke={INK} strokeWidth={0.5} />
       ))}
       {/* Women's titles carry a thin coloured edge to the strap. */}
       {look.division === 'womens' && <path d="M 2,14 Q 20,10 40,10 L 80,10 Q 100,10 118,14" stroke={jewel} strokeWidth={1.4} fill="none" />}
@@ -251,11 +253,11 @@ export function Belt({ look = DEFAULT, at = 'overhead' }: { look?: BeltLook; at?
       {/* Side plates. */}
       {sides.map((x) =>
         sideKind === 0 ? (
-          <circle key={x} cx={x} cy={20} r={world ? 4.6 : 5.6} fill={metal} stroke={ink} strokeWidth={1} />
+          <circle key={x} cx={x} cy={20} r={world ? 4.6 : 5.6} fill={metal} stroke={ink} strokeWidth={1.5} />
         ) : sideKind === 1 ? (
-          <rect key={x} x={x - (world ? 4 : 5)} y={world ? 15 : 14} width={world ? 8 : 10} height={world ? 10 : 12} rx={2} fill={metal} stroke={ink} strokeWidth={1} />
+          <rect key={x} x={x - (world ? 4 : 5)} y={world ? 15 : 14} width={world ? 8 : 10} height={world ? 10 : 12} rx={2} fill={metal} stroke={ink} strokeWidth={1.5} />
         ) : (
-          <path key={x} d={`M ${x},${world ? 14 : 13} L ${x + (world ? 4.6 : 5.6)},20 L ${x},${world ? 26 : 27} L ${x - (world ? 4.6 : 5.6)},20 Z`} fill={metal} stroke={ink} strokeWidth={1} />
+          <path key={x} d={`M ${x},${world ? 14 : 13} L ${x + (world ? 4.6 : 5.6)},20 L ${x},${world ? 26 : 27} L ${x - (world ? 4.6 : 5.6)},20 Z`} fill={metal} stroke={ink} strokeWidth={1.5} />
         ),
       )}
       {sides.map((x) => (
@@ -265,8 +267,8 @@ export function Belt({ look = DEFAULT, at = 'overhead' }: { look?: BeltLook; at?
       {/* The main plate, its raised border, and what is on it. */}
       {paired ? (
         <>
-          <circle cx={50} cy={20} r={13} fill={metal} stroke={ink} strokeWidth={1.4} />
-          <circle cx={70} cy={20} r={13} fill={metal} stroke={ink} strokeWidth={1.4} />
+          <circle cx={50} cy={20} r={13} fill={metal} stroke={ink} strokeWidth={2} />
+          <circle cx={70} cy={20} r={13} fill={metal} stroke={ink} strokeWidth={2} />
           <circle cx={50} cy={20} r={9.4} fill="none" stroke={ink} strokeWidth={0.8} />
           <circle cx={70} cy={20} r={9.4} fill="none" stroke={ink} strokeWidth={0.8} />
           <g transform="translate(-10 0) scale(0.82) translate(13.2 4.4)">
@@ -278,14 +280,14 @@ export function Belt({ look = DEFAULT, at = 'overhead' }: { look?: BeltLook; at?
         </>
       ) : (
         <>
-          <path d={plate(look.tier)} fill={metal} stroke={ink} strokeWidth={1.4} strokeLinejoin="round" />
+          <path d={plate(look.tier)} fill={metal} stroke={ink} strokeWidth={2.2} strokeLinejoin="round" />
           <g transform="translate(60 20) scale(0.8) translate(-60 -20)">
-            <path d={plate(look.tier)} fill="none" stroke={ink} strokeWidth={0.9} strokeLinejoin="round" />
+            <path d={plate(look.tier)} fill="none" stroke={ink} strokeWidth={1.2} strokeLinejoin="round" />
           </g>
           <Emblem kind={seed >>> 9} ink={ink} />
           {/* Jewels round the plate: more of them the bigger the title. */}
           {(world ? [[44, 12], [76, 12], [42, 24], [78, 24], [60, 34.5]] : [[43, 20], [77, 20]]).map(([x, y]) => (
-            <circle key={`${x}-${y}`} cx={x} cy={y} r={1.5} fill={jewel} stroke="#000" strokeOpacity={0.45} strokeWidth={0.4} />
+            <circle key={`${x}-${y}`} cx={x} cy={y} r={1.5} fill={jewel} stroke={INK} strokeWidth={0.6} />
           ))}
         </>
       )}

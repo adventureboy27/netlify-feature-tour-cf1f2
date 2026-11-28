@@ -52,23 +52,23 @@ export const StarMoment = memo(function StarMoment({ star, mood, victory, color,
   const angry = mood === 'boo';
   const name = star.name.toUpperCase();
   const surname = star.name.trim().split(/\s+/).pop()!.toUpperCase();
-  const tint = angry ? '#d9302a' : color;
+  const tint = angry ? '#e02424' : color;
   return (
     <div className="pointer-events-none absolute inset-0" aria-hidden>
       {/* The big screen: their face and their name, flashing. */}
       {screen && <div
         className={`${victory ? "mv-starscreen mv-starhold" : "mv-starscreen"} absolute overflow-hidden`}
-        style={{ left: pct(SCREEN.x, VIEW.w), top: pct(SCREEN.y, VIEW.h), width: pct(SCREEN.w, VIEW.w), height: pct(SCREEN.h, VIEW.h), borderRadius: 6, background: `linear-gradient(110deg, ${tint} 0%, #0b0c12 70%)`, boxShadow: `0 0 24px ${tint}` }}
+        style={{ left: pct(SCREEN.x, VIEW.w), top: pct(SCREEN.y, VIEW.h), width: pct(SCREEN.w, VIEW.w), height: pct(SCREEN.h, VIEW.h), borderRadius: 4, border: '3px solid #0a0a0d', background: `radial-gradient(circle, rgba(0,0,0,0.22) 1px, transparent 1.5px), linear-gradient(110deg, ${tint} 0%, #0d0f17 72%)`, backgroundSize: '6px 6px, 100% 100%', boxShadow: `0 4px 0 #0a0a0d, 0 0 22px ${tint}` }}
       >
-        <div className="absolute inset-y-0 left-0 overflow-hidden" style={{ width: '34%' }}>
+        <div className="absolute inset-y-0 left-0 overflow-hidden" style={{ width: '34%', borderRight: '2.5px solid #0a0a0d' }}>
           <Bust star={star} />
         </div>
-        <div className="absolute inset-y-0 right-0 flex flex-col items-center justify-center" style={{ width: '68%' }}>
-          <span className="mv-starname font-black italic leading-none text-white" style={{ fontSize: Math.min(3.1, 37 / Math.max(6, name.length)) * u, textShadow: `0 0 10px ${tint}, 0.08em 0.08em 0 #000` }}>
+        <div className="absolute inset-y-0 right-0 flex flex-col items-center justify-center" style={{ width: '66%' }}>
+          <span className="mv-starname font-black italic leading-none text-white" style={{ fontFamily: 'Impact, "Arial Black", sans-serif', fontSize: Math.min(3.1, 37 / Math.max(6, name.length)) * u, WebkitTextStroke: '0.07em #0a0a0d', paintOrder: 'stroke fill', textShadow: `0.07em 0.08em 0 #0a0a0d, 0 0 10px ${tint}` }}>
             {name}
           </span>
           {(caption || victory) && (
-            <span className="mt-1 font-black uppercase tracking-widest" style={{ fontSize: 1.1 * u, color: angry ? '#ffb3ad' : '#fff3c4' }}>
+            <span className="mt-1 px-2 py-0.5 font-black uppercase tracking-widest" style={{ fontSize: 1.05 * u, background: '#0a0a0d', color: angry ? '#ff9e96' : '#ffe359', border: '1.5px solid #ffe359' }}>
               {caption ?? (angry ? 'gets away with it' : 'wins!')}
             </span>
           )}
@@ -79,11 +79,17 @@ export const StarMoment = memo(function StarMoment({ star, mood, victory, color,
         <div
           key={x}
           className={`${victory ? "mv-starbanner mv-starhold" : "mv-starbanner"} absolute flex items-center justify-center`}
-          style={{ left: pct(x - 56, VIEW.w), top: pct(27, VIEW.h), width: pct(112, VIEW.w), height: pct(165, VIEW.h), background: `linear-gradient(to bottom, ${tint}, #0b0c12)`, clipPath: 'polygon(0 0, 100% 0, 100% 88%, 50% 100%, 0 88%)' }}
+          style={{ left: pct(x - 56, VIEW.w), top: pct(27, VIEW.h), width: pct(112, VIEW.w), height: pct(165, VIEW.h), background: '#0a0a0d', clipPath: 'polygon(0 0, 100% 0, 100% 88%, 50% 100%, 0 88%)' }}
         >
-          <span className="font-black italic text-white" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)', fontSize: Math.min(2.6, 23 / Math.max(5, surname.length)) * u, letterSpacing: '0.08em', textShadow: '0.08em 0.08em 0 #000' }}>
-            {surname}
-          </span>
+          {/* An ink border, then the halftone-shaded banner inside it. */}
+          <div
+            className="flex h-[calc(100%-6px)] w-[calc(100%-6px)] items-center justify-center"
+            style={{ background: `radial-gradient(circle, rgba(0,0,0,0.2) 1px, transparent 1.5px), linear-gradient(to bottom, ${tint}, #11131c)`, backgroundSize: '5px 5px, 100% 100%', clipPath: 'polygon(0 0, 100% 0, 100% 88%, 50% 100%, 0 88%)' }}
+          >
+            <span className="font-black italic text-white" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)', fontFamily: 'Impact, "Arial Black", sans-serif', fontSize: Math.min(2.6, 23 / Math.max(5, surname.length)) * u, letterSpacing: '0.08em', WebkitTextStroke: '0.07em #0a0a0d', paintOrder: 'stroke fill', textShadow: '0.08em 0.08em 0 #0a0a0d' }}>
+              {surname}
+            </span>
+          </div>
         </div>
       ))}
     </div>
@@ -98,7 +104,7 @@ export const Confetti = memo(function Confetti({ color, u }: { color: string; u:
         <span
           key={i}
           className="mv-confetti absolute"
-          style={{ left: `${c.x}%`, top: '-3%', width: c.kind === 3 ? '0.35%' : '0.7%', height: c.kind === 3 ? '3%' : '1.1%', background: c.kind === 0 ? '#ffd34d' : c.kind === 1 ? '#ffffff' : color, animationDelay: `${c.delay}s`, animationDuration: `${c.every}s`, '--drift': `${c.drift * u}px`, '--spin': `${c.spin}deg` } as React.CSSProperties}
+          style={{ left: `${c.x}%`, top: '-3%', width: c.kind === 3 ? '0.4%' : '0.75%', height: c.kind === 3 ? '3%' : '1.15%', border: '1px solid #0a0a0d', background: c.kind === 0 ? '#ffd34d' : c.kind === 1 ? '#ffffff' : color, animationDelay: `${c.delay}s`, animationDuration: `${c.every}s`, '--drift': `${c.drift * u}px`, '--spin': `${c.spin}deg` } as React.CSSProperties}
         />
       ))}
     </div>

@@ -13,6 +13,9 @@
 //
 // All coordinates are in one 1200x600 space shared with MatchStage.tsx; the
 // stage is always exactly 2:1, so a point here maps to the same point there.
+//
+// Drawn like a 1960s comic page: heavy black ink contours, halftone dots for
+// shading, starburst camera flashes, and a panel border round the whole stage.
 
 import { memo, useMemo } from 'react';
 import { Entrance, HouseLights, NoScreen, Room, SoundStacks } from './Venue';
@@ -28,7 +31,9 @@ export const FEET_Y = 418;
 const MAT = { backY: 372, frontY: 452, backL: 350, backR: 850, frontL: 250, frontR: 950 } as const;
 const ROPES_BACK = [244, 284, 324] as const;
 const ROPES_FRONT = [297, 342, 387] as const;
-const ROPE = '#e9e9ec';
+const ROPE = '#f7f3e8';
+/** The ink every outline is drawn in. */
+const INK = '#0a0a0d';
 
 // ---- where the ring is, in the picture ------------------------------------
 /** Stage units to picture units, at the line the wrestlers stand on. */
@@ -75,17 +80,18 @@ function SideRun({ run, onRef, scrap = false }: { run: SideRopeKey; onRef?: (key
   return (
     <g
       ref={(el) => onRef?.(run, el)}
-      stroke={ROPE}
-      strokeWidth={back ? 3 : 3.6}
       strokeLinecap="round"
-      opacity={back ? 0.8 : 0.95}
+      opacity={back ? 0.88 : 1}
       style={{ transformOrigin: `${postX}px 0px`, transformBox: 'view-box' }}
     >
       {ROPES_BACK.map((y, i) =>
         scrap ? (
-          <ScrapRope key={y} x1={postX} y1={back ? y : ROPES_FRONT[i]!} x2={crossX} y2={CROSS_Y[i]!} kind={i} w={back ? 3 : 3.4} sag={1} />
+          <ScrapRope key={y} x1={postX} y1={back ? y : ROPES_FRONT[i]!} x2={crossX} y2={CROSS_Y[i]!} kind={i} w={back ? 3.2 : 3.8} sag={1} />
         ) : (
-          <line key={y} x1={postX} y1={back ? y : ROPES_FRONT[i]} x2={crossX} y2={CROSS_Y[i]} />
+          <g key={y}>
+            <line x1={postX} y1={back ? y : ROPES_FRONT[i]} x2={crossX} y2={CROSS_Y[i]} stroke={INK} strokeWidth={back ? 5.2 : 6.4} />
+            <line x1={postX} y1={back ? y : ROPES_FRONT[i]} x2={crossX} y2={CROSS_Y[i]} stroke={ROPE} strokeWidth={back ? 2.6 : 3.4} />
+          </g>
         ),
       )}
     </g>
@@ -107,10 +113,10 @@ function seeded(seed: number) {
 /** How many rows, and how far back they go, for each kind of room. */
 const CROWD_ROWS: Record<Setting['family'], readonly { y: number; r: number; gap: number; light: number; signs: number }[]> = {
   arena: [
-    { y: 222, r: 7.5, gap: 20, light: 8, signs: 0.035 },
-    { y: 252, r: 9, gap: 24, light: 10, signs: 0.035 },
-    { y: 285, r: 10.5, gap: 28, light: 12, signs: 0.035 },
-    { y: 320, r: 12.5, gap: 33, light: 15, signs: 0.13 },
+    { y: 222, r: 7.5, gap: 20, light: 12, signs: 0.035 },
+    { y: 252, r: 9, gap: 24, light: 15, signs: 0.035 },
+    { y: 285, r: 10.5, gap: 28, light: 18, signs: 0.035 },
+    { y: 320, r: 12.5, gap: 33, light: 22, signs: 0.13 },
   ],
   stadium: [
     { y: 168, r: 5, gap: 13, light: 6, signs: 0 },
@@ -148,6 +154,9 @@ const CROWD_ROWS: Record<Setting['family'], readonly { y: number; r: number; gap
   backyard: [{ y: 318, r: 12.5, gap: 42, light: 22, signs: 0.13 }],
 };
 
+/** Four-colour comic print hues for the crowd: cobalt, crimson, mustard, teal, violet, orange. */
+const COMIC_CROWD_HUES = [215, 355, 42, 195, 265, 25] as const;
+
 const Crowd = memo(function Crowd({ signs = [], family = 'arena', fill = 0.9 }: { signs?: readonly string[]; family?: Setting['family']; fill?: number }) {
   // In a room with the house lights on the crowd are people in shirts, not
   // silhouettes in the dark.
@@ -162,7 +171,8 @@ const Crowd = memo(function Crowd({ signs = [], family = 'arena', fill = 0.9 }: 
       for (let x = -10 + rnd() * row.gap; x < VIEW.w + 10; x += row.gap * (0.85 + rnd() * 0.3)) {
         const y = row.y + (rnd() - 0.5) * 6;
         const hueSeed = rnd();
-        const person = { x, y, l: row.light + rnd() * 5, hue: lit ? hueSeed * 360 : 215 + hueSeed * 30, armsUp: rnd() < 0.14, sign: rnd() < row.signs, reacts: rnd() < 0.72, fan: rnd() < 0.55, thumbs: rnd() < 0.6 };
+        const hue = COMIC_CROWD_HUES[Math.floor(hueSeed * COMIC_CROWD_HUES.length)]!;
+        const person = { x, y, l: row.light + rnd() * 6, hue, armsUp: rnd() < 0.14, sign: rnd() < row.signs, reacts: rnd() < 0.72, fan: rnd() < 0.55, thumbs: rnd() < 0.6 };
         // As full as the night was: an empty seat where nobody bought one.
         // (The front row fills first.)
         const here = who() < Math.min(1, fill * (k === spec.length - 1 ? 1.4 : 1));
@@ -183,24 +193,26 @@ const Crowd = memo(function Crowd({ signs = [], family = 'arena', fill = 0.9 }: 
         <g key={row.k} className={`mv-crowd mv-crowd-${row.k}`}>
           {/* Seats nobody sat in. */}
           {row.empty.map((e, i) => (
-            <path key={`e${i}`} d={`M ${e.x - e.r},${e.y + e.r * 0.6} L ${e.x + e.r},${e.y + e.r * 0.6} L ${e.x + e.r * 0.9},${e.y + e.r * 2} M ${e.x - e.r},${e.y + e.r * 0.6} L ${e.x - e.r},${e.y - e.r * 0.6} L ${e.x + e.r},${e.y - e.r * 0.6} L ${e.x + e.r},${e.y + e.r * 0.6} M ${e.x - e.r * 0.9},${e.y + e.r * 0.6} L ${e.x - e.r},${e.y + e.r * 3}`} stroke={lit ? '#5c626c' : '#2a2c33'} strokeWidth={e.r * 0.25} fill="none" />
+            <path key={`e${i}`} d={`M ${e.x - e.r},${e.y + e.r * 0.6} L ${e.x + e.r},${e.y + e.r * 0.6} L ${e.x + e.r * 0.9},${e.y + e.r * 2} M ${e.x - e.r},${e.y + e.r * 0.6} L ${e.x - e.r},${e.y - e.r * 0.6} L ${e.x + e.r},${e.y - e.r * 0.6} L ${e.x + e.r},${e.y + e.r * 0.6} M ${e.x - e.r * 0.9},${e.y + e.r * 0.6} L ${e.x - e.r},${e.y + e.r * 3}`} stroke={lit ? '#424752' : '#1e222e'} strokeWidth={e.r * 0.28} fill="none" />
           ))}
           {row.people.map((p, i) => {
-            const colour = `hsl(${p.hue}, ${lit ? 34 : 12}%, ${p.l}%)`;
+            const sat = lit ? 48 : 34;
+            const colour = `hsl(${p.hue}, ${sat}%, ${p.l}%)`;
+            const rimColour = `hsl(${p.hue}, ${sat + 14}%, ${p.l + 18}%)`;
             const r = row.r;
             const sx = p.x;
             const sy = p.y;
-            const arm = { strokeWidth: r * 0.55, strokeLinecap: 'round' as const, fill: 'none' };
+            const arm = { strokeWidth: r * 0.58, strokeLinecap: 'round' as const, fill: 'none' };
             // Arms thrown up (or out) catch the light: a shade lighter and
             // thicker than the body, so a reacting crowd reads from the back.
-            const litArm = { ...arm, strokeWidth: r * 0.7, stroke: `hsl(${p.hue}, 16%, ${p.l + 16}%)` };
+            const litArm = { ...arm, strokeWidth: r * 0.72, stroke: rimColour };
             const up = `M ${sx - r * 1.2},${sy + r * 1.4} L ${sx - r * 1.9},${sy - r * 1.6} M ${sx + r * 1.2},${sy + r * 1.4} L ${sx + r * 1.9},${sy - r * 1.6}`;
             // An arm thrust up and out at the ring, thumb turned down — one side or the other.
             const side = p.thumbs ? 1 : -1;
             const down = `M ${sx + side * r * 1.2},${sy + r * 1.4} L ${sx + side * r * 2.4},${sy - r * 0.9} M ${sx + side * r * 2.4},${sy - r * 0.9} L ${sx + side * r * 2.5},${sy + r * 0.1}`;
             const head = `M ${sx - r * 1.2},${sy + r * 1.4} L ${sx - r * 1.4},${sy - r * 0.4} L ${sx - r * 0.5},${sy - r * 1.05} M ${sx + r * 1.2},${sy + r * 1.4} L ${sx + r * 1.4},${sy - r * 0.4} L ${sx + r * 0.5},${sy - r * 1.05}`;
             let text = p.sign && row.k === 3 && signs.length > 0 ? signs[signAt % signs.length]! : null;
-            const signW = text ? Math.max(r * 4, text.length * r * 0.62) : r * 4;
+            const signW = text ? Math.max(r * 4.2, text.length * r * 0.65) : r * 4;
             // Nobody holds a sign up over the one next to theirs.
             const showSign = p.sign && sx - signW / 2 > signClear;
             if (showSign) signClear = sx + signW / 2 + r;
@@ -208,8 +220,10 @@ const Crowd = memo(function Crowd({ signs = [], family = 'arena', fill = 0.9 }: 
             if (text) signAt++;
             return (
               <g key={i} fill={colour} stroke={colour} className={`${p.reacts ? 'mv-r' : ''}${p.fan ? ' mv-fan' : ''}`}>
-                <ellipse cx={sx} cy={sy + r * 2.3} rx={r * 1.5} ry={r * 1.5} stroke="none" />
-                <circle cx={sx} cy={sy} r={r} stroke="none" />
+                {/* Inked silhouette, with a rim of light catching the top of the head. */}
+                <ellipse cx={sx} cy={sy + r * 2.3} rx={r * 1.55} ry={r * 1.55} stroke={INK} strokeWidth={1.3} />
+                <circle cx={sx} cy={sy} r={r} stroke={INK} strokeWidth={1.3} />
+                <path d={`M ${sx - r * 0.65},${sy - r * 0.4} A ${r * 0.75} ${r * 0.75} 0 0 1 ${sx + r * 0.4},${sy - r * 0.75}`} fill="none" stroke={rimColour} strokeWidth={1.4} strokeLinecap="round" />
                 {p.armsUp && <path className="mv-p-idle" d={up} {...arm} />}
                 {p.reacts && (
                   <>
@@ -217,18 +231,20 @@ const Crowd = memo(function Crowd({ signs = [], family = 'arena', fill = 0.9 }: 
                     <path className="mv-p mv-p-boo" d={down} {...litArm} />
                     {/* Fists, for when it is really going: both up and pumping, or one shaking at the ring. */}
                     <g className="mv-p mv-p-fist-cheer" fill={litArm.stroke} stroke="none">
-                      <circle cx={sx - r * 1.95} cy={sy - r * 1.75} r={r * 0.55} />
-                      <circle cx={sx + r * 1.95} cy={sy - r * 1.75} r={r * 0.55} />
+                      <circle cx={sx - r * 1.95} cy={sy - r * 1.75} r={r * 0.58} />
+                      <circle cx={sx + r * 1.95} cy={sy - r * 1.75} r={r * 0.58} />
                     </g>
-                    <circle className="mv-p mv-p-fist-boo" cx={sx + side * r * 2.4} cy={sy - r * 0.95} r={r * 0.55} fill={litArm.stroke} stroke="none" />
+                    <circle className="mv-p mv-p-fist-boo" cx={sx + side * r * 2.4} cy={sy - r * 0.95} r={r * 0.58} fill={litArm.stroke} stroke={INK} strokeWidth={1.1} />
                     <path className="mv-p mv-p-ooh" d={head} {...litArm} />
                   </>
                 )}
                 {showSign && (
                   <g className={text ? 'mv-sign' : undefined}>
-                    <rect x={sx - signW / 2} y={sy - r * 3.6} width={signW} height={r * 2.4} rx={1.5} fill={text ? '#e9e4d6' : `hsl(${p.hue}, 14%, ${p.l + 14}%)`} stroke="none" />
+                    {/* A newsprint placard: hard ink shadow, heavy border. */}
+                    <rect x={sx - signW / 2 + 2} y={sy - r * 3.6 + 2} width={signW} height={r * 2.4} rx={1} fill={INK} stroke="none" />
+                    <rect x={sx - signW / 2} y={sy - r * 3.6} width={signW} height={r * 2.4} rx={1} fill={text ? '#f8f1dc' : `hsl(${p.hue}, 45%, ${p.l + 24}%)`} stroke={INK} strokeWidth={1.6} />
                     {text && (
-                      <text x={sx} y={sy - r * 2.05} textAnchor="middle" fontSize={r * 0.95} fontWeight={900} fill="#1d1a16" stroke="none" style={{ fontFamily: 'Impact, Arial Black, sans-serif' }}>
+                      <text x={sx} y={sy - r * 2.02} textAnchor="middle" fontSize={r * 0.95} fontWeight={900} fontStyle="italic" fill={INK} stroke="none" style={{ fontFamily: 'Impact, "Arial Black", sans-serif', letterSpacing: '0.03em' }}>
                         {text}
                       </text>
                     )}
@@ -244,21 +260,30 @@ const Crowd = memo(function Crowd({ signs = [], family = 'arena', fill = 0.9 }: 
   );
 });
 
+/** Camera flashes in the upper bowl, as four-point inked starbursts, some with a pair of energy dots. */
 function Flashes() {
   const dots = useMemo(() => {
     const rnd = seeded(5);
-    return Array.from({ length: 22 }, () => ({ x: 20 + rnd() * 1160, y: 210 + rnd() * 120, delay: -rnd() * 6, r: 2 + rnd() * 2.5 }));
+    return Array.from({ length: 22 }, (_, idx) => ({ x: 20 + rnd() * 1160, y: 208 + rnd() * 118, delay: -rnd() * 6, r: 3 + rnd() * 3, krackle: idx % 3 === 0 }));
   }, []);
   return (
     <>
       {dots.map((d, i) => (
-        <circle key={i} className="mv-flash" cx={d.x} cy={d.y} r={d.r} fill="#ffffff" style={{ animationDelay: `${d.delay}s` }} />
+        <g key={i} className="mv-flash" style={{ animationDelay: `${d.delay}s` }}>
+          <path d={`M ${d.x},${d.y - d.r * 2.6} L ${d.x + d.r * 0.7},${d.y - d.r * 0.7} L ${d.x + d.r * 2.6},${d.y} L ${d.x + d.r * 0.7},${d.y + d.r * 0.7} L ${d.x},${d.y + d.r * 2.6} L ${d.x - d.r * 0.7},${d.y + d.r * 0.7} L ${d.x - d.r * 2.6},${d.y} L ${d.x - d.r * 0.7},${d.y - d.r * 0.7} Z`} fill="#fff8dc" stroke={INK} strokeWidth={0.9} />
+          {d.krackle && (
+            <>
+              <circle cx={d.x - d.r * 2.2} cy={d.y - d.r * 1.5} r={d.r * 0.65} fill={INK} stroke="#ffe047" strokeWidth={0.8} />
+              <circle cx={d.x + d.r * 2.0} cy={d.y + d.r * 1.4} r={d.r * 0.5} fill={INK} stroke="#ffe047" strokeWidth={0.8} />
+            </>
+          )}
+        </g>
       ))}
     </>
   );
 }
 
-const GOLD = '#f2c94c';
+const GOLD = '#ffd230';
 
 /** The company in a corner, on a night with more than one company in the building. */
 export interface Corner {
@@ -312,34 +337,41 @@ const initialsOf = (name: string) => name.split(/\s+/).filter(Boolean).map((w) =
  * belongs to somebody (a star's colour) or is furious (red).
  */
 function LedPost({ x, top, bottom, width, delay, color }: { x: number; top: number; bottom: number; width: number; delay: number; color?: string }) {
-  const strip = width * 0.46;
+  const strip = width * 0.48;
   return (
     <g>
-      <rect x={x - width / 2} y={top} width={width} height={bottom - top} rx={2} fill="#121318" />
+      <rect x={x - width / 2} y={top} width={width} height={bottom - top} rx={2} fill="#0c0d12" stroke={INK} strokeWidth={2} />
       <g className={color ? 'mv-ledpost mv-ledpost-held' : 'mv-ledpost'} style={{ animationDelay: `${-delay}s`, ...(color ? { color } : {}) }}>
-        <rect x={x - strip / 2 - 3} y={top - 2} width={strip + 6} height={bottom - top + 4} rx={4} fill="currentColor" opacity={0.28} />
-        <rect x={x - strip / 2} y={top + 2} width={strip} height={bottom - top - 4} rx={2} fill="currentColor" />
+        <rect x={x - strip / 2 - 3} y={top - 2} width={strip + 6} height={bottom - top + 4} rx={4} fill="currentColor" opacity={0.32} />
+        <rect x={x - strip / 2} y={top + 2} width={strip} height={bottom - top - 4} rx={2} fill="currentColor" stroke={INK} strokeWidth={1} />
         {/* Cap on top: lit from inside. */}
-        <rect x={x - width / 2 - 1} y={top - 6} width={width + 2} height={7} rx={2} fill="currentColor" />
+        <rect x={x - width / 2 - 1} y={top - 6} width={width + 2} height={7} rx={2} fill="currentColor" stroke={INK} strokeWidth={1.6} />
       </g>
       {/* LED segments: the strip is a run of separate lights, not a tube. */}
       {Array.from({ length: Math.floor((bottom - top - 4) / 7) }, (_, i) => (
-        <rect key={i} x={x - strip / 2} y={top + 2 + i * 7 + 5.5} width={strip} height={1.5} fill="#000" opacity={0.45} />
+        <rect key={i} x={x - strip / 2} y={top + 2 + i * 7 + 5.5} width={strip} height={1.8} fill={INK} opacity={0.65} />
       ))}
-      <rect x={x + strip / 2 + 1} y={top} width={1.5} height={bottom - top} fill="#ffffff" opacity={0.12} />
+      <rect x={x + strip / 2 + 1} y={top} width={1.5} height={bottom - top} fill="#ffffff" opacity={0.2} />
     </g>
   );
 }
 
 /** A turnbuckle pad: on the premium ring a glossy black wrap with a stripe of the company's colour and a gold seam. */
 function Pad({ x, y, w, h, fill, premium, stroke }: { x: number; y: number; w: number; h: number; fill: string; premium: boolean; stroke?: boolean }) {
-  if (!premium) return <rect x={x - w / 2} y={y - h / 2} width={w} height={h} rx={h * 0.28} fill={fill} stroke={stroke ? '#000' : undefined} strokeOpacity={0.35} />;
+  if (!premium) {
+    return (
+      <g>
+        <rect x={x - w / 2} y={y - h / 2} width={w} height={h} rx={h * 0.26} fill={fill} stroke={INK} strokeWidth={stroke ? 2 : 1.6} />
+        <rect x={x - w / 2 + 2.5} y={y - h / 2 + 2} width={w - 5} height={h * 0.2} rx={1} fill="#fff" opacity={0.25} />
+      </g>
+    );
+  }
   return (
     <g>
-      <rect x={x - w / 2 - 1} y={y - h / 2 - 1} width={w + 2} height={h + 2} rx={h * 0.32} fill={GOLD} />
-      <rect x={x - w / 2} y={y - h / 2} width={w} height={h} rx={h * 0.3} fill="#0c0d11" />
-      <rect x={x - w / 2} y={y - h * 0.14} width={w} height={h * 0.28} fill={fill} />
-      <rect x={x - w / 2 + 3} y={y - h / 2 + 2} width={w - 6} height={h * 0.16} rx={1.5} fill="#ffffff" opacity={0.28} />
+      <rect x={x - w / 2 - 1.5} y={y - h / 2 - 1.5} width={w + 3} height={h + 3} rx={h * 0.32} fill={GOLD} stroke={INK} strokeWidth={1.6} />
+      <rect x={x - w / 2} y={y - h / 2} width={w} height={h} rx={h * 0.28} fill={INK} />
+      <rect x={x - w / 2} y={y - h * 0.16} width={w} height={h * 0.32} fill={fill} />
+      <rect x={x - w / 2 + 3} y={y - h / 2 + 2} width={w - 6} height={h * 0.18} rx={1.5} fill="#ffffff" opacity={0.35} />
     </g>
   );
 }
@@ -360,24 +392,25 @@ function PremiumCanvas({ accent, name, logo, company }: { accent: string; name: 
   const rays = Array.from({ length: 28 }, (_, i) => {
     const a = (i / 28) * Math.PI * 2;
     const r0 = 100;
-    const r1 = 210;
+    const r1 = 216;
     return { x0: cx + Math.cos(a) * r0, y0: cy + Math.sin(a) * r0 * 0.19, x1: cx + Math.cos(a) * r1, y1: cy + Math.sin(a) * r1 * 0.19, i };
   });
   const initials = initialsOf(name);
   return (
     <g>
-      <polygon points={inset(0.035)} fill="none" stroke={company ? '#0b0b0e' : accent} strokeWidth={9} opacity={0.85} />
+      <polygon points={inset(0.035)} fill="none" stroke={company ? INK : accent} strokeWidth={10} opacity={0.9} />
       <polygon points={inset(0.075)} fill="none" stroke={GOLD} strokeWidth={1.6} opacity={0.9} />
       {rays.map((r) => (
-        <line key={r.i} x1={r.x0} y1={r.y0} x2={r.x1} y2={r.y1} stroke={r.i % 2 ? GOLD : accent} strokeWidth={r.i % 2 ? 2 : 4} opacity={0.35} strokeLinecap="round" />
+        <line key={r.i} x1={r.x0} y1={r.y0} x2={r.x1} y2={r.y1} stroke={r.i % 2 ? INK : accent} strokeWidth={r.i % 2 ? 2.4 : 4.5} opacity={0.42} strokeLinecap="round" />
       ))}
-      <ellipse cx={cx} cy={cy} rx={104} ry={21} fill={company ? '#0b0b0e' : accent} opacity={0.92} />
+      <ellipse cx={cx} cy={cy} rx={106} ry={22} fill={INK} />
+      <ellipse cx={cx} cy={cy} rx={104} ry={21} fill={company ? INK : accent} opacity={0.95} />
       <ellipse cx={cx} cy={cy} rx={104} ry={21} fill="none" stroke={GOLD} strokeWidth={3} />
       <ellipse cx={cx} cy={cy} rx={92} ry={17.5} fill="none" stroke="#ffffff" strokeWidth={1.2} opacity={0.6} />
       {logo ? (
         <MatLogo href={logo} cx={cx} cy={cy} size={190} squash={0.2} />
       ) : (
-        <text x={cx} y={cy} textAnchor="middle" dominantBaseline="central" transform={`translate(${cx} ${cy}) scale(1 0.24) translate(${-cx} ${-cy})`} fontSize={Math.min(104, 260 / Math.max(1, initials.length))} fontWeight={900} fontStyle="italic" fill="#ffffff" stroke="#000" strokeOpacity={0.35} strokeWidth={4} style={{ letterSpacing: '0.04em' }}>
+        <text x={cx} y={cy} textAnchor="middle" dominantBaseline="central" transform={`translate(${cx} ${cy}) scale(1 0.24) translate(${-cx} ${-cy})`} fontSize={Math.min(104, 260 / Math.max(1, initials.length))} fontWeight={900} fontStyle="italic" fill="#ffffff" stroke={INK} strokeWidth={7} paintOrder="stroke fill" style={{ letterSpacing: '0.04em' }}>
           {initials}
         </text>
       )}
@@ -387,13 +420,13 @@ function PremiumCanvas({ accent, name, logo, company }: { accent: string; name: 
 
 /** What the ring is made of, as drawn: the canvas, the apron and its skirt, the ropes, the pads. */
 export const RING_LOOK = {
-  pro: { platform: '#8e95a3', mat: ['#b9bec9', '#dfe2e8'], skirt: null as string | null, rope: '#e9e9ec', pad: null as string | null },
+  pro: { platform: '#8e95a3', mat: ['#c8cdd8', '#ebeef4'], skirt: null as string | null, rope: '#f7f3e8', pad: null as string | null },
   // The professional ring with the front skirt swapped for a black LED housing: the bulbs themselves are LedApron.tsx.
-  premium: { platform: '#8e95a3', mat: ['#bcc1cc', '#e3e6ec'], skirt: '#050507', rope: '#f2f2f5', pad: null as string | null },
+  premium: { platform: '#8e95a3', mat: ['#cdd2de', '#f0f2f7'], skirt: '#08080c', rope: '#fffdf7', pad: null as string | null },
   // The same ring with a screen for an apron (ApronScreen.tsx).
-  broadcast: { platform: '#8e95a3', mat: ['#bcc1cc', '#e3e6ec'], skirt: '#050507', rope: '#f2f2f5', pad: null as string | null },
+  broadcast: { platform: '#8e95a3', mat: ['#cdd2de', '#f0f2f7'], skirt: '#08080c', rope: '#fffdf7', pad: null as string | null },
   // Real mat and ropes, no frills: a plain black skirt, black pads, no logo.
-  basic: { platform: '#7f838d', mat: ['#a9adb5', '#cdd0d6'], skirt: '#141519', rope: '#e2e2e2', pad: '#18191d' },
+  basic: { platform: '#7f838d', mat: ['#b5b9c4', '#dadde6'], skirt: '#141519', rope: '#edeae0', pad: '#18191d' },
   // Off the trailer: plywood under a tarp, hemp rope, tape for pads.
   plywood: { platform: '#8b6a43', mat: ['#6f7e8f', '#8a99a9'], skirt: '#6e5233', rope: '#b99c6b', pad: '#7b7f87' },
 };
@@ -535,6 +568,13 @@ export const ArenaBack = memo(function ArenaBack({
             <stop offset="100%" stopColor="#0a0a0d" />
           </linearGradient>
         ))}
+        {/* Halftone dots, the comic printer's shading: dark for shadow, light for a glow. */}
+        <pattern id="mv-benday" width="6" height="6" patternUnits="userSpaceOnUse">
+          <circle cx="3" cy="3" r="1.1" fill={INK} opacity={0.32} />
+        </pattern>
+        <pattern id="mv-benday-light" width="6" height="6" patternUnits="userSpaceOnUse">
+          <circle cx="3" cy="3" r="1" fill="#ffffff" opacity={0.16} />
+        </pattern>
         <pattern id="mv-mesh" width="16" height="16" patternUnits="userSpaceOnUse">
           <path d="M 0,0 L 16,16 M 16,0 L 0,16" stroke="#aeb6c4" strokeWidth={1.1} opacity={0.55} />
         </pattern>
@@ -550,21 +590,30 @@ export const ArenaBack = memo(function ArenaBack({
 
       {/* The big screen over the entrance — or, with none, whatever hangs there instead. */}
       {!setting.screen && !corners && <NoScreen setting={setting} name={name} accent={accent} />}
-      {(setting.screen || corners) && <rect x={430} y={30} width={340} height={118} rx={6} fill="#07080c" stroke={accent} strokeOpacity={0.7} strokeWidth={2} />}
-      {(setting.screen || corners) && <rect x={438} y={38} width={324} height={102} rx={3} fill={accent} opacity={0.14} />}
+      {(setting.screen || corners) && (
+        <g>
+          <rect x={426} y={26} width={348} height={126} rx={6} fill={INK} />
+          <rect x={430} y={30} width={340} height={118} rx={4} fill="#090b10" stroke={GOLD} strokeWidth={2.5} />
+          <rect x={438} y={38} width={324} height={102} rx={2} fill={accent} opacity={0.22} />
+          <rect x={438} y={38} width={324} height={102} rx={2} fill="url(#mv-benday-light)" />
+          {[[436, 36], [764, 36], [436, 142], [764, 142]].map(([rx, ry]) => (
+            <circle key={`${rx}-${ry}`} cx={rx} cy={ry} r={2.5} fill={GOLD} stroke={INK} strokeWidth={1} />
+          ))}
+        </g>
+      )}
       {showName && !corners && setting.screen && (
-        <text x={600} y={97} textAnchor="middle" fontSize={24} fontWeight={800} letterSpacing={2} fill={accent} opacity={0.75} style={{ textTransform: 'uppercase' }}>
+        <text x={600} y={98} textAnchor="middle" fontSize={26} fontWeight={900} fontStyle="italic" letterSpacing={2} fill="#fff4c4" stroke={INK} strokeWidth={5} paintOrder="stroke fill" style={{ textTransform: 'uppercase', fontFamily: 'Impact, "Arial Black", sans-serif' }}>
           {name.length > 22 ? name.split(/\s+/).map((w) => w[0]).join('') : name}
         </text>
       )}
       {corners && (
         <g>
           {/* Both companies' colours on the screen, and a banner each side of it. */}
-          <polygon points="438,38 620,38 580,140 438,140" fill={corners[0].accent} opacity={0.3} />
-          <polygon points="620,38 762,38 762,140 580,140" fill={corners[1].accent} opacity={0.3} />
-          <rect x={430} y={30} width={340} height={118} rx={6} fill="none" stroke={GOLD} strokeWidth={3} />
+          <polygon points="438,38 620,38 580,140 438,140" fill={corners[0].accent} opacity={0.38} />
+          <polygon points="620,38 762,38 762,140 580,140" fill={corners[1].accent} opacity={0.38} />
+          <rect x={430} y={30} width={340} height={118} rx={4} fill="none" stroke={GOLD} strokeWidth={3} />
           {showName && (
-            <text x={600} y={99} textAnchor="middle" fontSize={eventName && eventName.length > 16 ? 22 : 30} fontWeight={900} fontStyle="italic" letterSpacing={2} fill={GOLD} style={{ textTransform: 'uppercase' }}>
+            <text x={600} y={99} textAnchor="middle" fontSize={eventName && eventName.length > 16 ? 22 : 30} fontWeight={900} fontStyle="italic" letterSpacing={2} fill={GOLD} stroke={INK} strokeWidth={5} paintOrder="stroke fill" style={{ textTransform: 'uppercase', fontFamily: 'Impact, "Arial Black", sans-serif' }}>
               {eventName ?? 'Supershow'}
             </text>
           )}
@@ -572,12 +621,13 @@ export const ArenaBack = memo(function ArenaBack({
             const x = n === 0 ? 300 : 900;
             return (
               <g key={n}>
-                <rect x={x - 62} y={27} width={124} height={4} fill="#3a3f4a" />
-                <polygon points={`${x - 56},31 ${x + 56},31 ${x + 56},176 ${x},196 ${x - 56},176`} fill={corner.accent} />
+                <rect x={x - 62} y={27} width={124} height={5} fill="#3a3f4a" stroke={INK} strokeWidth={1.5} />
+                <polygon points={`${x - 56},31 ${x + 56},31 ${x + 56},176 ${x},196 ${x - 56},176`} fill={corner.accent} stroke={INK} strokeWidth={2.5} />
                 <polygon points={`${x - 56},31 ${x + 56},31 ${x + 56},176 ${x},196 ${x - 56},176`} fill="url(#mv-banner)" />
-                <polygon points={`${x - 48},39 ${x + 48},39 ${x + 48},170 ${x},187 ${x - 48},170`} fill="none" stroke="#fff" strokeOpacity={0.5} strokeWidth={2} />
+                <polygon points={`${x - 56},31 ${x + 56},31 ${x + 56},176 ${x},196 ${x - 56},176`} fill="url(#mv-benday)" />
+                <polygon points={`${x - 48},39 ${x + 48},39 ${x + 48},170 ${x},187 ${x - 48},170`} fill="none" stroke="#fff" strokeOpacity={0.65} strokeWidth={2} />
                 {wrapName(corner.name).map((line, i, all) => (
-                  <text key={i} x={x} y={108 + (i - (all.length - 1) / 2) * 22} textAnchor="middle" fontSize={Math.min(20, 150 / Math.max(6, line.length))} fontWeight={900} fill="#fff" style={{ textTransform: 'uppercase' }}>
+                  <text key={i} x={x} y={108 + (i - (all.length - 1) / 2) * 22} textAnchor="middle" fontSize={Math.min(20, 150 / Math.max(6, line.length))} fontWeight={900} fontStyle="italic" fill="#fff" stroke={INK} strokeWidth={3.5} paintOrder="stroke fill" style={{ textTransform: 'uppercase', fontFamily: 'Impact, "Arial Black", sans-serif' }}>
                     {line}
                   </text>
                 ))}
@@ -589,8 +639,8 @@ export const ArenaBack = memo(function ArenaBack({
 
       {/* Lighting rig, and the beams off it — or the house lights, with no rig. */}
       <HouseLights setting={setting} />
-      {setting.lights && <rect x={0} y={14} width={VIEW.w} height={5} fill="#1d2027" />}
-      {setting.lights && <rect x={0} y={24} width={VIEW.w} height={3} fill="#15171d" />}
+      {setting.lights && <rect x={0} y={14} width={VIEW.w} height={6} fill="#1d2027" stroke={INK} strokeWidth={1.5} />}
+      {setting.lights && <rect x={0} y={24} width={VIEW.w} height={3.5} fill="#15171d" stroke={INK} strokeWidth={1} />}
       {setting.lights && LAMPS.map((x, i) => {
         const m = LAMP_MOTION[i]!;
         // Every beam off one lamp sweeps together: the lamp is what moves.
@@ -601,8 +651,8 @@ export const ArenaBack = memo(function ArenaBack({
           <polygon className="mv-cone mv-cone-bright" points={`${x - 9},26 ${x + 9},26 ${x + 170},600 ${x - 170},600`} fill="url(#mv-cone-bright)" style={beam} />
           <polygon className="mv-cone mv-cone-red" points={`${x - 9},26 ${x + 9},26 ${x + 170},600 ${x - 170},600`} fill="url(#mv-cone-red)" style={beam} />
           {starColor && <polygon className="mv-cone mv-cone-star" points={`${x - 9},26 ${x + 9},26 ${x + 170},600 ${x - 170},600`} fill="url(#mv-cone-star)" style={beam} />}
-          <rect x={x - 11} y={18} width={22} height={11} rx={2} fill="#2a2e38" />
-          <circle cx={x} cy={29} r={5} fill="#fff7dc" className="mv-lens" style={{ animationDuration: `${m.hueEvery}s`, animationDelay: `${m.hueDelay}s` }} />
+          <rect x={x - 12} y={17} width={24} height={12} rx={2} fill="#2a2e38" stroke={INK} strokeWidth={1.8} />
+          <circle cx={x} cy={29} r={5.5} fill="#fff7dc" stroke={INK} strokeWidth={1.2} className="mv-lens" style={{ animationDuration: `${m.hueEvery}s`, animationDelay: `${m.hueDelay}s` }} />
         </g>
         );
       })}
@@ -613,36 +663,38 @@ export const ArenaBack = memo(function ArenaBack({
       {/* Steel barricades — or, with none, a rope on posts in a big room and nothing at all in a small one. */}
       {setting.barricades ? (
         <g>
-          <rect x={0} y={336} width={VIEW.w} height={46} fill="#0b0c10" />
-          <rect x={0} y={336} width={VIEW.w} height={4} fill={accent} opacity={0.55} />
+          <rect x={0} y={336} width={VIEW.w} height={46} fill="#0e1016" stroke={INK} strokeWidth={2.5} />
+          <rect x={0} y={336} width={VIEW.w} height={46} fill="url(#mv-benday-light)" />
+          <rect x={0} y={336} width={VIEW.w} height={5} fill={accent} stroke={INK} strokeWidth={1.2} opacity={0.85} />
           {Array.from({ length: 13 }, (_, i) => (
-            <rect key={i} x={i * 100 - 2} y={336} width={4} height={46} fill="#16181e" />
+            <rect key={i} x={i * 100 - 2} y={336} width={5} height={46} fill="#1f232e" stroke={INK} strokeWidth={1.2} />
           ))}
         </g>
       ) : (setting.family === 'arena' || setting.family === 'stadium' || setting.family === 'theatre') && (
         <g>
           {Array.from({ length: 9 }, (_, i) => (
-            <rect key={i} x={i * 150 - 2} y={346} width={5} height={30} fill="#555b66" />
+            <rect key={i} x={i * 150 - 2} y={346} width={6} height={30} fill="#555b66" stroke={INK} strokeWidth={1.5} />
           ))}
-          <path d="M 0,350 Q 75,362 150,350 Q 225,362 300,350 Q 375,362 450,350 Q 525,362 600,350 Q 675,362 750,350 Q 825,362 900,350 Q 975,362 1050,350 Q 1125,362 1200,350" fill="none" stroke="#a2242c" strokeWidth={3} />
+          <path d="M 0,350 Q 75,362 150,350 Q 225,362 300,350 Q 375,362 450,350 Q 525,362 600,350 Q 675,362 750,350 Q 825,362 900,350 Q 975,362 1050,350 Q 1125,362 1200,350" fill="none" stroke={INK} strokeWidth={5} />
+          <path d="M 0,350 Q 75,362 150,350 Q 225,362 300,350 Q 375,362 450,350 Q 525,362 600,350 Q 675,362 750,350 Q 825,362 900,350 Q 975,362 1050,350 Q 1125,362 1200,350" fill="none" stroke="#c92a34" strokeWidth={2.6} />
         </g>
       )}
 
       {/* The pool of light the ring sits in — a lit rig's, not the house lights'. */}
-      {setting.lights && <ellipse cx={600} cy={500} rx={520} ry={95} fill="url(#mv-pool)" opacity={0.16} />}
-      <ellipse cx={600} cy={546} rx={400} ry={20} fill="#000" opacity={0.55} />
+      {setting.lights && <ellipse cx={600} cy={500} rx={520} ry={95} fill="url(#mv-pool)" opacity={0.18} />}
+      <ellipse cx={600} cy={546} rx={400} ry={20} fill={INK} opacity={0.68} />
 
       {noRing ? (
         <g>
           {/* No ring: bare concrete, a painted mark where one would stand, and the barricade pulled in close on both sides. */}
-          <ellipse cx={600} cy={408} rx={372} ry={62} fill="#2a2d35" />
-          <ellipse cx={600} cy={408} rx={372} ry={62} fill="none" stroke={accent} strokeOpacity={0.45} strokeWidth={4} strokeDasharray="18 14" />
-          <path d="M 380,392 L 470,408 M 700,432 L 800,414 M 540,448 L 600,436" stroke="#15171c" strokeWidth={3} strokeLinecap="round" />
+          <ellipse cx={600} cy={408} rx={372} ry={62} fill="#2a2d35" stroke={INK} strokeWidth={3} />
+          <ellipse cx={600} cy={408} rx={372} ry={62} fill="none" stroke={accent} strokeOpacity={0.65} strokeWidth={4} strokeDasharray="18 14" />
+          <path d="M 380,392 L 470,408 M 700,432 L 800,414 M 540,448 L 600,436" stroke={INK} strokeWidth={3.5} strokeLinecap="round" />
           {[218, 982].map((x) => (
             <g key={x}>
-              <rect x={x - 26} y={318} width={52} height={104} rx={3} fill="#0e0f13" stroke="#2b2f38" strokeWidth={2} />
-              <rect x={x - 26} y={318} width={52} height={6} fill={accent} opacity={0.6} />
-              <path d={`M ${x - 14},332 L ${x - 14},416 M ${x},332 L ${x},416 M ${x + 14},332 L ${x + 14},416`} stroke="#23262e" strokeWidth={3} />
+              <rect x={x - 26} y={318} width={52} height={104} rx={3} fill="#0e0f13" stroke={INK} strokeWidth={2.5} />
+              <rect x={x - 26} y={318} width={52} height={7} fill={accent} stroke={INK} strokeWidth={1.5} />
+              <path d={`M ${x - 14},332 L ${x - 14},416 M ${x},332 L ${x},416 M ${x + 14},332 L ${x + 14},416`} stroke="#2b303b" strokeWidth={3.5} />
             </g>
           ))}
         </g>
@@ -650,8 +702,8 @@ export const ArenaBack = memo(function ArenaBack({
         <g>
       {/* Ring steps, up to the apron at the near left corner. */}
       {!stepsGone && <>
-      <polygon points={`${PLATFORM.frontL - 80},${SKIRT_BOTTOM - 4} ${PLATFORM.frontL + 2},${SKIRT_BOTTOM - 4} ${PLATFORM.frontL + 2},${PLATFORM.frontY + 10} ${PLATFORM.frontL - 34},${PLATFORM.frontY + 10} ${PLATFORM.frontL - 34},${PLATFORM.frontY + 40} ${PLATFORM.frontL - 80},${PLATFORM.frontY + 40}`} fill="#3a3f4a" />
-      <polygon points={`${PLATFORM.frontL - 80},${PLATFORM.frontY + 40} ${PLATFORM.frontL - 34},${PLATFORM.frontY + 40} ${PLATFORM.frontL - 34},${PLATFORM.frontY + 10} ${PLATFORM.frontL + 2},${PLATFORM.frontY + 10} ${PLATFORM.frontL + 2},${PLATFORM.frontY + 16} ${PLATFORM.frontL - 28},${PLATFORM.frontY + 16} ${PLATFORM.frontL - 28},${PLATFORM.frontY + 46} ${PLATFORM.frontL - 80},${PLATFORM.frontY + 46}`} fill="#565c69" />
+      <polygon points={`${PLATFORM.frontL - 80},${SKIRT_BOTTOM - 4} ${PLATFORM.frontL + 2},${SKIRT_BOTTOM - 4} ${PLATFORM.frontL + 2},${PLATFORM.frontY + 10} ${PLATFORM.frontL - 34},${PLATFORM.frontY + 10} ${PLATFORM.frontL - 34},${PLATFORM.frontY + 40} ${PLATFORM.frontL - 80},${PLATFORM.frontY + 40}`} fill="#444a57" stroke={INK} strokeWidth={2.2} strokeLinejoin="round" />
+      <polygon points={`${PLATFORM.frontL - 80},${PLATFORM.frontY + 40} ${PLATFORM.frontL - 34},${PLATFORM.frontY + 40} ${PLATFORM.frontL - 34},${PLATFORM.frontY + 10} ${PLATFORM.frontL + 2},${PLATFORM.frontY + 10} ${PLATFORM.frontL + 2},${PLATFORM.frontY + 16} ${PLATFORM.frontL - 28},${PLATFORM.frontY + 16} ${PLATFORM.frontL - 28},${PLATFORM.frontY + 46} ${PLATFORM.frontL - 80},${PLATFORM.frontY + 46}`} fill="#737b8c" stroke={INK} strokeWidth={2} strokeLinejoin="round" />
       </>}
 
       {/* The platform: the apron all round, then the canvas inside the ropes. */}
@@ -660,33 +712,44 @@ export const ArenaBack = memo(function ArenaBack({
         <ScrapPlatform geo={SCRAP_GEO} name={name} />
       ) : (
         <>
-        <polygon points={`${PLATFORM.backL},${PLATFORM.backY} ${PLATFORM.backR},${PLATFORM.backY} ${PLATFORM.frontR},${PLATFORM.frontY} ${PLATFORM.frontL},${PLATFORM.frontY}`} fill={RING_LOOK[setting.ring].platform} />
-        <polygon points={`${PLATFORM.backL},${PLATFORM.backY} ${PLATFORM.backR},${PLATFORM.backY} ${PLATFORM.frontR},${PLATFORM.frontY} ${PLATFORM.frontL},${PLATFORM.frontY}`} fill="none" stroke={corners ? GOLD : accent} strokeOpacity={0.55} strokeWidth={2.5} />
+        <polygon points={`${PLATFORM.backL},${PLATFORM.backY} ${PLATFORM.backR},${PLATFORM.backY} ${PLATFORM.frontR},${PLATFORM.frontY} ${PLATFORM.frontL},${PLATFORM.frontY}`} fill={RING_LOOK[setting.ring].platform} stroke={INK} strokeWidth={3} strokeLinejoin="round" />
+        <polygon points={`${PLATFORM.backL},${PLATFORM.backY} ${PLATFORM.backR},${PLATFORM.backY} ${PLATFORM.frontR},${PLATFORM.frontY} ${PLATFORM.frontL},${PLATFORM.frontY}`} fill="none" stroke={corners ? GOLD : accent} strokeOpacity={0.75} strokeWidth={2} />
         <polygon points={`${MAT.backL},${MAT.backY} ${MAT.backR},${MAT.backY} ${MAT.frontR},${MAT.frontY} ${MAT.frontL},${MAT.frontY}`} fill="url(#mv-mat)" />
         {/* Where the canvas turns down under the ropes to the apron: a crease, not a wall. */}
-        <polygon points={`${MAT.backL},${MAT.backY} ${MAT.backR},${MAT.backY} ${MAT.frontR},${MAT.frontY} ${MAT.frontL},${MAT.frontY}`} fill="none" stroke="#000" strokeOpacity={0.22} strokeWidth={2} />
+        <polygon points={`${MAT.backL},${MAT.backY} ${MAT.backR},${MAT.backY} ${MAT.frontR},${MAT.frontY} ${MAT.frontL},${MAT.frontY}`} fill="url(#mv-benday)" opacity={0.45} />
+        <polygon points={`${MAT.backL},${MAT.backY} ${MAT.backR},${MAT.backY} ${MAT.frontR},${MAT.frontY} ${MAT.frontL},${MAT.frontY}`} fill="none" stroke={INK} strokeWidth={2.4} />
         </>
       )}
       {isFancyRing(setting.ring) && !corners && <PremiumCanvas accent={accent} name={name} logo={logo} company={canvas.company} />}
-      {(setting.ring === 'pro' || (isFancyRing(setting.ring) && corners)) && <ellipse cx={600} cy={412} rx={92} ry={20} fill="none" stroke={corners ? GOLD : accent} strokeWidth={5} opacity={corners ? 0.6 : 0.35} />}
+      {(setting.ring === 'pro' || (isFancyRing(setting.ring) && corners)) && <ellipse cx={600} cy={412} rx={92} ry={20} fill="none" stroke={INK} strokeWidth={7} opacity={0.45} />}
+      {(setting.ring === 'pro' || (isFancyRing(setting.ring) && corners)) && <ellipse cx={600} cy={412} rx={92} ry={20} fill="none" stroke={corners ? GOLD : accent} strokeWidth={4.5} opacity={corners ? 0.85 : 0.65} />}
       {setting.ring === 'pro' && !corners && logo && <MatLogo href={logo} cx={600} cy={412} size={150} squash={0.2} />}
-      {(setting.ring === 'pro' || (isFancyRing(setting.ring) && corners)) && !(logo && !corners) && <ellipse cx={600} cy={412} rx={58} ry={12} fill={corners ? GOLD : accent} opacity={0.22} />}
+      {(setting.ring === 'pro' || (isFancyRing(setting.ring) && corners)) && !(logo && !corners) && <ellipse cx={600} cy={412} rx={58} ry={12} fill={corners ? GOLD : accent} opacity={0.3} />}
       {setting.ring === 'plywood' ? null : corners ? (
         <g>
           {/* The skirt is split down a slant: one company's half, and the other's. */}
-          <polygon points={`${PLATFORM.frontL},${PLATFORM.frontY} 624,${PLATFORM.frontY} 576,${SKIRT_BOTTOM} ${PLATFORM.frontL},${SKIRT_BOTTOM}`} fill="url(#mv-apron-0)" />
-          <polygon points={`624,${PLATFORM.frontY} ${PLATFORM.frontR},${PLATFORM.frontY} ${PLATFORM.frontR},${SKIRT_BOTTOM} 576,${SKIRT_BOTTOM}`} fill="url(#mv-apron-1)" />
-          <polygon points={`616,${PLATFORM.frontY} 632,${PLATFORM.frontY} 584,${SKIRT_BOTTOM} 568,${SKIRT_BOTTOM}`} fill={GOLD} />
+          <polygon points={`${PLATFORM.frontL},${PLATFORM.frontY} 624,${PLATFORM.frontY} 576,${SKIRT_BOTTOM} ${PLATFORM.frontL},${SKIRT_BOTTOM}`} fill="url(#mv-apron-0)" stroke={INK} strokeWidth={2.5} />
+          <polygon points={`624,${PLATFORM.frontY} ${PLATFORM.frontR},${PLATFORM.frontY} ${PLATFORM.frontR},${SKIRT_BOTTOM} 576,${SKIRT_BOTTOM}`} fill="url(#mv-apron-1)" stroke={INK} strokeWidth={2.5} />
+          <polygon points={`${PLATFORM.frontL},${PLATFORM.frontY} ${PLATFORM.frontR},${PLATFORM.frontY} ${PLATFORM.frontR},${SKIRT_BOTTOM} ${PLATFORM.frontL},${SKIRT_BOTTOM}`} fill="url(#mv-benday)" />
+          <polygon points={`616,${PLATFORM.frontY} 632,${PLATFORM.frontY} 584,${SKIRT_BOTTOM} 568,${SKIRT_BOTTOM}`} fill={GOLD} stroke={INK} strokeWidth={2} />
         </g>
       ) : RING_LOOK[setting.ring].skirt ? (
         <g>
-          <polygon points={`${PLATFORM.frontL},${PLATFORM.frontY} ${PLATFORM.frontR},${PLATFORM.frontY} ${PLATFORM.frontR},${SKIRT_BOTTOM} ${PLATFORM.frontL},${SKIRT_BOTTOM}`} fill={RING_LOOK[setting.ring].skirt!} />
+          <polygon points={`${PLATFORM.frontL},${PLATFORM.frontY} ${PLATFORM.frontR},${PLATFORM.frontY} ${PLATFORM.frontR},${SKIRT_BOTTOM} ${PLATFORM.frontL},${SKIRT_BOTTOM}`} fill={RING_LOOK[setting.ring].skirt!} stroke={INK} strokeWidth={2.5} />
         </g>
       ) : (
-        <polygon points={`${PLATFORM.frontL},${PLATFORM.frontY} ${PLATFORM.frontR},${PLATFORM.frontY} ${PLATFORM.frontR},${SKIRT_BOTTOM} ${PLATFORM.frontL},${SKIRT_BOTTOM}`} fill="url(#mv-apron)" />
+        <g>
+          <polygon points={`${PLATFORM.frontL},${PLATFORM.frontY} ${PLATFORM.frontR},${PLATFORM.frontY} ${PLATFORM.frontR},${SKIRT_BOTTOM} ${PLATFORM.frontL},${SKIRT_BOTTOM}`} fill="url(#mv-apron)" stroke={INK} strokeWidth={2.5} />
+          <polygon points={`${PLATFORM.frontL},${PLATFORM.frontY} ${PLATFORM.frontR},${PLATFORM.frontY} ${PLATFORM.frontR},${SKIRT_BOTTOM} ${PLATFORM.frontL},${SKIRT_BOTTOM}`} fill="url(#mv-benday)" />
+          {/* Heavy inked folds in the skirt. */}
+          {[0.14, 0.28, 0.42, 0.58, 0.72, 0.86].map((f) => {
+            const fx = PLATFORM.frontL + (PLATFORM.frontR - PLATFORM.frontL) * f;
+            return <line key={f} x1={fx} y1={PLATFORM.frontY + 4} x2={fx} y2={SKIRT_BOTTOM - 2} stroke={INK} strokeWidth={2} opacity={0.45} />;
+          })}
+        </g>
       )}
       {setting.ring === 'plywood' && nameCards && <CardboardSigns geo={SCRAP_GEO} left={nameCards.left} right={nameCards.right} active={nameCards.active ?? null} />}
-      {setting.ring !== 'plywood' && <rect x={PLATFORM.frontL} y={PLATFORM.frontY} width={PLATFORM.frontR - PLATFORM.frontL} height={5} fill="#ffffff" opacity={0.35} />}
+      {setting.ring !== 'plywood' && <rect x={PLATFORM.frontL} y={PLATFORM.frontY} width={PLATFORM.frontR - PLATFORM.frontL} height={5} fill="#ffffff" stroke={INK} strokeWidth={1.2} opacity={0.65} />}
 
       {/* Sumo: the posts and ropes have been taken down. Just the platform. */}
       {!noRopes && (
@@ -698,14 +761,20 @@ export const ArenaBack = memo(function ArenaBack({
         ) : setting.ring === 'plywood' ? (
           <ScrapPost key={x} x={x} top={234} bottom={MAT.backY} width={12} lean={n ? 1.2 : -0.8} tone={n + 2} />
         ) : (
-          <rect key={x} x={x - 6} y={232} width={12} height={MAT.backY - 232} fill="#2b2f38" />
+          <g key={x}>
+            <rect x={x - 6} y={232} width={12} height={MAT.backY - 232} fill="#2b2f38" stroke={INK} strokeWidth={2} />
+            <rect x={x - 4} y={232} width={3} height={MAT.backY - 232} fill="#6b7385" />
+          </g>
         ),
       )}
       {ROPES_BACK.map((y, i) =>
         setting.ring === 'plywood' ? (
-          <ScrapRopeRun key={y} x1={MAT.backL} x2={MAT.backR} y={y} kind={i} sag={3 + i} w={3} />
+          <ScrapRopeRun key={y} x1={MAT.backL} x2={MAT.backR} y={y} kind={i} sag={3 + i} w={3.2} />
         ) : (
-          <line key={y} x1={MAT.backL} y1={y} x2={MAT.backR} y2={y} stroke={RING_LOOK[setting.ring].rope} strokeWidth={3} strokeLinecap="round" opacity={0.8} />
+          <g key={y} strokeLinecap="round" opacity={0.9}>
+            <line x1={MAT.backL} y1={y} x2={MAT.backR} y2={y} stroke={INK} strokeWidth={5.2} />
+            <line x1={MAT.backL} y1={y} x2={MAT.backR} y2={y} stroke={RING_LOOK[setting.ring].rope} strokeWidth={2.6} />
+          </g>
         ),
       )}
       <SideRun run="backL" onRef={onSideRope} scrap={setting.ring === 'plywood'} />
@@ -721,7 +790,8 @@ export const ArenaBack = memo(function ArenaBack({
           <polygon points={`${MAT.backL},150 ${MAT.backR},150 ${MAT.backR},${MAT.backY} ${MAT.backL},${MAT.backY}`} fill="url(#mv-mesh)" />
           <polygon points={`${MAT.backL},150 ${MAT.frontL},176 ${MAT.frontL},${MAT.frontY} ${MAT.backL},${MAT.backY}`} fill="url(#mv-mesh)" />
           <polygon points={`${MAT.backR},150 ${MAT.frontR},176 ${MAT.frontR},${MAT.frontY} ${MAT.backR},${MAT.backY}`} fill="url(#mv-mesh)" />
-          <path d={`M ${MAT.backL},150 L ${MAT.backR},150 M ${MAT.backL},150 L ${MAT.backL},${MAT.backY} M ${MAT.backR},150 L ${MAT.backR},${MAT.backY} M ${MAT.backL},150 L ${MAT.frontL},176 M ${MAT.backR},150 L ${MAT.frontR},176`} stroke="#6f7888" strokeWidth={4} fill="none" />
+          <path d={`M ${MAT.backL},150 L ${MAT.backR},150 M ${MAT.backL},150 L ${MAT.backL},${MAT.backY} M ${MAT.backR},150 L ${MAT.backR},${MAT.backY} M ${MAT.backL},150 L ${MAT.frontL},176 M ${MAT.backR},150 L ${MAT.frontR},176`} stroke={INK} strokeWidth={6} fill="none" />
+          <path d={`M ${MAT.backL},150 L ${MAT.backR},150 M ${MAT.backL},150 L ${MAT.backL},${MAT.backY} M ${MAT.backR},150 L ${MAT.backR},${MAT.backY} M ${MAT.backL},150 L ${MAT.frontL},176 M ${MAT.backR},150 L ${MAT.frontR},176`} stroke="#8d97ab" strokeWidth={3} fill="none" />
         </g>
       )}
         </g>
@@ -772,11 +842,12 @@ export const ArenaFront = memo(function ArenaFront({
           <g ref={ropesRef}>
             {ROPES_FRONT.map((y, i) => ring === 'plywood' ? (
               // Sags a little: nobody owned a ratchet.
-              <ScrapRopeRun key={y} x1={MAT.frontL} x2={MAT.frontR} y={y} kind={i} sag={4 + i} w={4.6} shadow />
+              <ScrapRopeRun key={y} x1={MAT.frontL} x2={MAT.frontR} y={y} kind={i} sag={4 + i} w={4.8} shadow />
             ) : (
               <g key={y} strokeLinecap="round">
-                <line x1={MAT.frontL} y1={y + 1.5} x2={MAT.frontR} y2={y + 1.5} stroke="#000" strokeWidth={6} opacity={0.3} />
-                <line x1={MAT.frontL} y1={y} x2={MAT.frontR} y2={y} stroke={RING_LOOK[ring].rope} strokeWidth={4} />
+                <line x1={MAT.frontL} y1={y + 2} x2={MAT.frontR} y2={y + 2} stroke={INK} strokeWidth={7.5} opacity={0.45} />
+                <line x1={MAT.frontL} y1={y} x2={MAT.frontR} y2={y} stroke={INK} strokeWidth={7} />
+                <line x1={MAT.frontL} y1={y} x2={MAT.frontR} y2={y} stroke={RING_LOOK[ring].rope} strokeWidth={3.8} />
               </g>
             ))}
           </g>
@@ -788,8 +859,8 @@ export const ArenaFront = memo(function ArenaFront({
                 <ScrapPost x={x} top={284} bottom={MAT.frontY + 6} width={15} lean={n ? -1 : 1.5} tone={n} />
               ) : (
                 <>
-                  <rect x={x - 7} y={286} width={14} height={MAT.frontY - 286 + 6} fill="#343944" />
-                  <rect x={x - 7} y={286} width={5} height={MAT.frontY - 286 + 6} fill="#4c5260" />
+                  <rect x={x - 7} y={286} width={14} height={MAT.frontY - 286 + 6} fill="#343944" stroke={INK} strokeWidth={2.2} />
+                  <rect x={x - 5} y={286} width={4} height={MAT.frontY - 286 + 6} fill="#767f94" />
                 </>
               )}
               {ROPES_FRONT.map((y, i) => ring === 'plywood' ? (
@@ -809,9 +880,13 @@ export const ArenaFront = memo(function ArenaFront({
             </pattern>
           </defs>
           <rect x={MAT.frontL} y={176} width={MAT.frontR - MAT.frontL} height={MAT.frontY - 176} fill="url(#mv-mesh-front)" />
-          <rect x={MAT.frontL} y={176} width={MAT.frontR - MAT.frontL} height={MAT.frontY - 176} fill="none" stroke="#7b8494" strokeWidth={5} />
+          <rect x={MAT.frontL} y={176} width={MAT.frontR - MAT.frontL} height={MAT.frontY - 176} fill="none" stroke={INK} strokeWidth={7} />
+          <rect x={MAT.frontL} y={176} width={MAT.frontR - MAT.frontL} height={MAT.frontY - 176} fill="none" stroke="#8d97ab" strokeWidth={3.5} />
         </g>
       )}
+      {/* The comic panel's border, round the whole stage. */}
+      <rect x={3} y={3} width={VIEW.w - 6} height={VIEW.h - 6} fill="none" stroke={INK} strokeWidth={6} />
+      <rect x={7} y={7} width={VIEW.w - 14} height={VIEW.h - 14} fill="none" stroke="#f7f1de" strokeOpacity={0.35} strokeWidth={1.5} />
     </svg>
   );
 });

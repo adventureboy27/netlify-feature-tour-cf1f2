@@ -1,6 +1,7 @@
 // The stars, after the match: big, gold and bevelled, counting up a quarter
 // at a time to exactly what the simulation gave the match, then a line that
 // sums it up (starQuote.ts) — the verdict, and the real reason for it.
+// Inked like a comic title splash, the line in a yellow caption box.
 //
 // The count-up is only the reveal. The rating was decided once, at the end
 // (sim/matchRating.ts): the stars land on it and nothing in the climb says
@@ -15,6 +16,7 @@ const QUOTE_AFTER_MS = 450;
 
 const R_OUT = 48;
 const R_IN = 20;
+const INK = '#0a0a0d';
 
 type Pt = [number, number];
 /** The star's ten points, outer then inner alternating, the first straight up. */
@@ -42,10 +44,10 @@ const FACETS = POINTS.map((p, i) => {
 /** Gold from shadow (0) to highlight (1). */
 function gold(t: number): string {
   const stops: [number, [number, number, number]][] = [
-    [0, [150, 92, 6]],
-    [0.45, [236, 170, 20]],
-    [0.75, [255, 214, 64]],
-    [1, [255, 246, 180]],
+    [0, [168, 98, 4]],
+    [0.45, [242, 178, 16]],
+    [0.75, [255, 218, 56]],
+    [1, [255, 248, 178]],
   ];
   for (let i = 1; i < stops.length; i++) {
     const [b, cb] = stops[i]!;
@@ -56,7 +58,7 @@ function gold(t: number): string {
       return `rgb(${c[0]},${c[1]},${c[2]})`;
     }
   }
-  return 'rgb(255,246,180)';
+  return 'rgb(255,248,178)';
 }
 
 /** One star, filled `fill` of the way across (0-1). */
@@ -77,17 +79,18 @@ function Star({ fill, index, popped }: { fill: number; index: number; popped: bo
         </radialGradient>
       </defs>
       {/* The empty slot: a dark, recessed star the gold fills into. */}
-      <polygon points={OUTLINE} fill="#1c1608" stroke="#4a3b14" strokeWidth={2} strokeLinejoin="round" />
+      <polygon points={OUTLINE} transform="translate(3 4)" fill={INK} />
+      <polygon points={OUTLINE} fill="#1c1608" stroke={INK} strokeWidth={3} strokeLinejoin="round" />
       <g clipPath={`url(#${clip})`}>
         {/* Shadow under it, then the bevelled faces, then the rim and the shine. */}
-        <polygon points={OUTLINE} transform="translate(2.5 3.5)" fill="#000" opacity={0.45} />
+        <polygon points={OUTLINE} transform="translate(2.5 3.5)" fill={INK} opacity={0.6} />
         {FACETS.map((f, i) => (
           <polygon key={i} points={f.points} fill={gold(f.lit)} stroke={gold(f.lit * 0.9)} strokeWidth={0.4} />
         ))}
-        <polygon points={OUTLINE} fill="none" stroke="#7a4d02" strokeWidth={2.2} strokeLinejoin="round" />
+        <polygon points={OUTLINE} fill="none" stroke={INK} strokeWidth={3.2} strokeLinejoin="round" />
         <polygon points={OUTLINE} fill={`url(#sr-gloss-${index})`} />
         {/* The glint, kept inside the star. */}
-        <path d="M 36,40 Q 42,28 50,22" clipPath={`url(#sr-shape-${index})`} stroke="#fffde8" strokeWidth={2.4} strokeLinecap="round" fill="none" opacity={0.85} />
+        <path d="M 36,40 Q 42,28 50,22" clipPath={`url(#sr-shape-${index})`} stroke="#fffde8" strokeWidth={2.8} strokeLinecap="round" fill="none" opacity={0.9} />
       </g>
     </svg>
   );
@@ -129,8 +132,8 @@ export function StarReveal({ stars, quote, onDismiss }: { stars: number; quote: 
       </div>
       <p
         data-testid="star-quote"
-        className={`max-w-[80%] text-center font-serif text-[clamp(18px,2.4vw,30px)] italic leading-snug text-amber-50 transition-all duration-700 ${quoteIn ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'}`}
-        style={{ textShadow: '0 2px 12px rgba(0,0,0,0.9)' }}
+        className={`max-w-[78%] border-[3px] border-[#0a0a0d] bg-[#f7e279] px-6 py-3 text-center font-serif text-[clamp(17px,2.2vw,28px)] font-bold italic leading-snug text-[#0a0a0d] transition-all duration-700 ${quoteIn ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'}`}
+        style={{ boxShadow: '6px 6px 0 #0a0a0d' }}
       >
         “{quote}”
       </p>

@@ -79,16 +79,17 @@
 
 @keyframes mv-burst {
   0% { opacity: 0; transform: translate(-50%, -50%) scale(0.2) rotate(-20deg); }
-  25% { opacity: 1; transform: translate(-50%, -50%) scale(1.15) rotate(8deg); }
-  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.25) rotate(14deg); }
+  25% { opacity: 1; transform: translate(-50%, -50%) scale(1.2) rotate(8deg); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.32) rotate(14deg); }
 }
-.mv-burst { opacity: 0; animation: mv-burst 0.42s ease-out both; }
+/* Comic impact burst with a hard ink shadow. */
+.mv-burst { opacity: 0; filter: drop-shadow(3px 3px 0 #0a0a0d); animation: mv-burst 0.42s ease-out both; }
 
 @keyframes mv-shock {
-  0% { opacity: 0.7; transform: translate(-50%, -50%) scale(0.2); }
-  100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+  0% { opacity: 0.85; transform: translate(-50%, -50%) scale(0.2); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.05); }
 }
-.mv-shock { opacity: 0; animation: mv-shock 0.5s ease-out both; }
+.mv-shock { opacity: 0; filter: drop-shadow(2px 2px 0 #0a0a0d); animation: mv-shock 0.5s ease-out both; }
 
 @keyframes mv-count {
   0% { opacity: 0; transform: translate(-50%, 0) scale(0.4); }
@@ -179,15 +180,15 @@
   font-weight: 900;
   font-style: italic;
   line-height: 1;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
-  color: #ffe23d;
-  -webkit-text-stroke: 0.09em #1c0a00;
+  color: #ffe230;
+  -webkit-text-stroke: 0.11em #0a0a0d;
   paint-order: stroke fill;
-  text-shadow: 0.06em 0.07em 0 #e0261c, 0.12em 0.14em 0 rgba(0, 0, 0, 0.75);
+  text-shadow: 0.07em 0.08em 0 #d9231a, 0.13em 0.15em 0 #0a0a0d;
   user-select: none;
 }
-.mv-count.mv-action { color: #fff; }
+.mv-count.mv-action { color: #fffdf5; text-shadow: 0.07em 0.08em 0 #1f6fd1, 0.13em 0.15em 0 #0a0a0d; }
 @keyframes mv-shout {
   0% { opacity: 0; transform: translate(-50%, -50%) rotate(-10deg) scale(3); }
   12% { opacity: 1; transform: translate(-50%, -50%) rotate(-5deg) scale(0.9); }
@@ -206,8 +207,11 @@
   line-height: 1;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.92);
-  text-shadow: 0 0.06em 0 rgba(0, 0, 0, 0.55);
+  font-style: italic;
+  color: #fffdf5;
+  -webkit-text-stroke: 0.06em #0a0a0d;
+  paint-order: stroke fill;
+  text-shadow: 0.07em 0.08em 0 #0a0a0d;
   pointer-events: none;
   user-select: none;
 }
@@ -216,15 +220,15 @@
    from the moment it happened to the end of the match. */
 @keyframes mv-hurt {
   /* Stooped over it, and wincing: favouring whatever it is. */
-  0%, 100% { filter: saturate(0.8) drop-shadow(0 0 2px rgba(225, 30, 30, 0.55)); transform: rotate(4deg) scaleY(0.97); }
-  50% { filter: saturate(0.7) drop-shadow(0 0 9px rgba(235, 30, 30, 0.95)); transform: rotate(6deg) scaleY(0.955); }
+  0%, 100% { filter: saturate(0.85) drop-shadow(2px 2px 0 #0a0a0d) drop-shadow(0 0 3px rgba(225, 30, 30, 0.65)); transform: rotate(4deg) scaleY(0.97); }
+  50% { filter: saturate(0.75) drop-shadow(2px 2px 0 #0a0a0d) drop-shadow(0 0 9px rgba(235, 30, 30, 0.95)); transform: rotate(6deg) scaleY(0.955); }
 }
 .mv-hurt { position: relative; transform-origin: 50% 100%; animation: mv-hurt 1.1s ease-in-out infinite; }
 @keyframes mv-hurt-mark {
   0%, 100% { transform: translate(-50%, 0) scale(1); }
   50% { transform: translate(-50%, -8%) scale(1.15); }
 }
-.mv-hurt-mark { animation: mv-hurt-mark 1.1s ease-in-out infinite; border: 2px solid #fff; }
+.mv-hurt-mark { animation: mv-hurt-mark 1.1s ease-in-out infinite; border: 2px solid #0a0a0d; box-shadow: 2px 2px 0 #0a0a0d; }
 
 /* Something dropped on the mat when it is over. */
 @keyframes mv-shed {
@@ -363,11 +367,14 @@
 
 /* The wall is made of LEDs: a fine dark grid, so it reads as a screen and not a page. */
 .mv-tv-pixels {
+  /* Halftone dots over the LED pixel grid. */
   background:
+    radial-gradient(circle, rgba(0, 0, 0, 0.45) 1px, transparent 1.5px),
     repeating-linear-gradient(90deg, rgba(0,0,0,0.38) 0 1px, transparent 1px 3px),
     repeating-linear-gradient(0deg, rgba(0,0,0,0.38) 0 1px, transparent 1px 3px);
+  background-size: 5px 5px, 100% 100%, 100% 100%;
   mix-blend-mode: multiply;
-  opacity: 0.3;
+  opacity: 0.34;
 }
 .mv-tv-sheen {
   background: linear-gradient(100deg, transparent 38%, rgba(255,255,255,0.10) 48%, transparent 58%);
@@ -416,11 +423,11 @@
 }
 .mv-tv-chrometext > span {
   background-image: linear-gradient(100deg, transparent 38%, rgba(255,255,255,0.95) 50%, transparent 62%), linear-gradient(180deg, #ffffff 0%, #e6ecf4 36%, #7a8494 50%, #f7f9fc 64%, #aab4c2 100%);
-  filter: drop-shadow(0 0.05em 0 #000) drop-shadow(0 0 0.14em var(--tv-accent, #4cc3ff));
+  filter: drop-shadow(0.06em 0.06em 0 #0a0a0d) drop-shadow(0 0 0.14em var(--tv-accent, #4cc3ff));
 }
 .mv-tv-goldtext > span {
   background-image: linear-gradient(100deg, transparent 38%, rgba(255,255,240,0.95) 50%, transparent 62%), linear-gradient(180deg, #fff8d0 0%, #ffd34d 38%, #8f6200 52%, #ffe68f 66%, #c38900 100%);
-  filter: drop-shadow(0 0.05em 0 #000) drop-shadow(0 0 0.18em #ffb400);
+  filter: drop-shadow(0.06em 0.06em 0 #0a0a0d) drop-shadow(0 0 0.18em #ffb400);
 }
 /* In: big and blurred to sharp. Then the glint passes through. */
 .mv-tv-letter { animation: mv-tv-letter 0.55s cubic-bezier(0.2, 1.3, 0.4, 1) both, mv-tv-glint 0.5s ease-in-out both; }
@@ -526,12 +533,15 @@
 
 /* ---- the stars after the match (StarReveal.tsx) ---- */
 .mv-star-backdrop {
-  background: radial-gradient(ellipse at 50% 45%, rgba(36, 25, 4, 0.9) 0%, rgba(0, 0, 0, 0.93) 70%);
+  background:
+    radial-gradient(circle, rgba(255, 210, 48, 0.14) 1px, transparent 1.5px),
+    radial-gradient(ellipse at 50% 45%, rgba(36, 25, 4, 0.92) 0%, rgba(10, 10, 13, 0.96) 70%);
+  background-size: 8px 8px, 100% 100%;
   animation: mv-star-backdrop-in 0.5s ease-out both;
 }
 @keyframes mv-star-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
-.mv-star { filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 14px rgba(255, 196, 40, 0.0)); transition: filter 0.4s ease-out; }
-.mv-star-pop { animation: mv-star-pop 0.42s cubic-bezier(0.2, 1.6, 0.4, 1) both; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 16px rgba(255, 196, 40, 0.55)); }
+.mv-star { filter: drop-shadow(0 6px 0 #0a0a0d) drop-shadow(0 0 14px rgba(255, 196, 40, 0.0)); transition: filter 0.4s ease-out; }
+.mv-star-pop { animation: mv-star-pop 0.42s cubic-bezier(0.2, 1.6, 0.4, 1) both; filter: drop-shadow(0 6px 0 #0a0a0d) drop-shadow(0 0 18px rgba(255, 196, 40, 0.7)); }
 @keyframes mv-star-pop {
   0% { transform: scale(1); }
   45% { transform: scale(1.18) rotate(-4deg); }

@@ -33,7 +33,8 @@ describe('best matches on the file', () => {
   });
 
   it('keeps only the best few, best first, and the first time they hit a level beats a later tie', () => {
-    const w = { ...me!, career: { ...me!.career, bestMatches: undefined } };
+    const w = { ...me!, career: { ...me!.career } };
+    delete w.career.bestMatches;
     const ratings = [40, 91, 55, 91, 72, 30, 85, 60];
     ratings.forEach((r, i) => noteBestMatch(w, 'win', note(r, i + 1), nameOf));
     const kept = w.career.bestMatches!;

@@ -39,7 +39,7 @@ const SHOULDER = { x: 41, y: 41 };
 const KNEEL_DROP = 46;
 
 const SKIN = '#c98e64';
-const INK = '#14110f';
+const INK = '#0a0a0d';
 
 /** A face for the head: the wrestler's own, a photo, or plain. */
 export interface Face {
@@ -73,7 +73,7 @@ function Head({ face, cx, cy, r }: { face: Face; cx: number; cy: number; r: numb
   }
   return (
     <g>
-      <circle cx={cx} cy={cy} r={r} fill={SKIN} stroke={INK} strokeWidth={1.6} />
+      <circle cx={cx} cy={cy} r={r} fill={SKIN} stroke={INK} strokeWidth={2} />
       {face.photoDataUrl ? (
         <>
           <clipPath id={`face-${cx}-${cy}`}>
@@ -89,7 +89,7 @@ function Head({ face, cx, cy, r }: { face: Face; cx: number; cy: number; r: numb
           <circle cx={cx + r * 0.35} cy={cy + 0.5} r={0.95} fill={INK} />
           <path d={`M ${cx - r * 0.3},${cy + r * 0.45} L ${cx + r * 0.3},${cy + r * 0.45}`} stroke={INK} strokeWidth={1.1} strokeLinecap="round" />
           {face.initials && (
-            <text x={cx} y={cy + r + 7} textAnchor="middle" fontSize={5.5} fontWeight={800} fill="#fff" stroke={INK} strokeWidth={0.4}>
+            <text x={cx} y={cy + r + 7} textAnchor="middle" fontSize={5.5} fontWeight={900} fill="#fff" stroke={INK} strokeWidth={1.5} paintOrder="stroke fill">
               {face.initials}
             </text>
           )}
@@ -107,7 +107,7 @@ function Torso({ outfit, dy, stripes }: { outfit: Outfit; dy: number; stripes: s
       {/* The far arm, hanging. */}
       <path d="M 19,40 C 15,52 15,62 16,74" stroke={outfit === 'stripes' || outfit === 'medic' ? '#e9e6df' : outfit === 'security' ? '#f2c230' : '#262a36'} strokeWidth={7} strokeLinecap="round" fill="none" />
       <path d="M 16,66 L 16,76" stroke={SKIN} strokeWidth={6} strokeLinecap="round" />
-      <path d="M 19,34 Q 30,30 41,34 L 43,58 L 41,86 L 19,86 L 17,58 Z" fill={shirt} stroke={INK} strokeWidth={1.6} strokeLinejoin="round" />
+      <path d="M 19,34 Q 30,30 41,34 L 43,58 L 41,86 L 19,86 L 17,58 Z" fill={shirt} stroke={INK} strokeWidth={2.2} strokeLinejoin="round" />
       {outfit === 'security' && (
         <text x={30} y={60} textAnchor="middle" fontSize={5.6} fontWeight={900} fill="#111" letterSpacing={0.2}>SECURITY</text>
       )}
@@ -133,9 +133,9 @@ function HeldThing({ held }: { held: PersonHeld }) {
   const hy = SHOULDER.y + 35;
   if (held === 'kendo') return <path d={`M ${hx},${hy - 4} L ${hx + 1},${hy + 40}`} stroke="#c9a873" strokeWidth={3} strokeLinecap="round" />;
   if (held === 'can')
-    return <path d={`M ${hx - 9},${hy + 2} L ${hx + 9},${hy + 2} L ${hx + 7},${hy + 26} L ${hx - 7},${hy + 26} Z`} fill="#9aa3b2" stroke="#4b5260" strokeWidth={1.5} />;
+    return <path d={`M ${hx - 9},${hy + 2} L ${hx + 9},${hy + 2} L ${hx + 7},${hy + 26} L ${hx - 7},${hy + 26} Z`} fill="#9aa3b2" stroke={INK} strokeWidth={2} />;
   return (
-    <g stroke="#4b5260" strokeWidth={1.5}>
+    <g stroke={INK} strokeWidth={2}>
       <path d={`M ${hx - 8},${hy + 2} L ${hx + 8},${hy + 2} L ${hx + 9},${hy + 16} L ${hx - 9},${hy + 16} Z`} fill="#9aa3b2" />
       <path d={`M ${hx - 9},${hy + 17} L ${hx + 9},${hy + 17} L ${hx + 10},${hy + 20} L ${hx - 10},${hy + 20} Z`} fill="#7b8494" />
       <path d={`M ${hx - 8},${hy + 20} L ${hx - 10},${hy + 34} M ${hx + 8},${hy + 20} L ${hx + 10},${hy + 34}`} fill="none" strokeWidth={2} />
@@ -149,9 +149,9 @@ function ArmShape({ outfit, held }: { outfit: Outfit; held?: PersonHeld }) {
     <>
       {held && <HeldThing held={held} />}
       <path d={`M ${SHOULDER.x},${SHOULDER.y} L ${SHOULDER.x + 1},${SHOULDER.y + 20}`} stroke={outfit === 'stripes' || outfit === 'medic' ? '#e9e6df' : outfit === 'security' ? '#f2c230' : '#262a36'} strokeWidth={7} strokeLinecap="round" />
-      <path d={`M ${SHOULDER.x},${SHOULDER.y} L ${SHOULDER.x + 1},${SHOULDER.y + 20}`} stroke={INK} strokeWidth={8.6} strokeLinecap="round" opacity={0.25} />
+      <path d={`M ${SHOULDER.x},${SHOULDER.y} L ${SHOULDER.x + 1},${SHOULDER.y + 20}`} stroke={INK} strokeWidth={9.5} strokeLinecap="round" opacity={0.35} />
       <path d={`M ${SHOULDER.x + 1},${SHOULDER.y + 18} L ${SHOULDER.x + 1.5},${SHOULDER.y + 34}`} stroke={SKIN} strokeWidth={6} strokeLinecap="round" />
-      <circle cx={SHOULDER.x + 1.5} cy={SHOULDER.y + 35} r={3.4} fill={SKIN} stroke={INK} strokeWidth={1} />
+      <circle cx={SHOULDER.x + 1.5} cy={SHOULDER.y + 35} r={3.6} fill={SKIN} stroke={INK} strokeWidth={1.6} />
     </>
   );
 }
@@ -192,7 +192,7 @@ export const Person = memo(function Person({
   const stripes = `stripes-${id.replace(/[^a-z0-9]/gi, '')}`;
   const origin = (dy: number) => ({ transformBox: 'view-box' as const, transformOrigin: `${SHOULDER.x}px ${SHOULDER.y + dy}px` });
   return (
-    <div ref={register('root')} className="relative w-full" style={{ transformOrigin: '50% 100%', willChange: 'transform', filter: 'drop-shadow(0 2px 2px rgba(0,0,0,0.55))' }}>
+    <div ref={register('root')} className="relative w-full" style={{ transformOrigin: '50% 100%', willChange: 'transform', filter: 'drop-shadow(2px 3px 0px rgba(10,10,13,0.75))' }}>
       <svg viewBox={`0 0 ${PERSON_VIEW.w} ${PERSON_VIEW.h}`} className="block w-full overflow-visible" aria-hidden>
         <defs>
           <pattern id={stripes} width={6} height={10} patternUnits="userSpaceOnUse">
